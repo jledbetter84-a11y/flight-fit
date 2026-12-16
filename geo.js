@@ -1,0 +1,176 @@
+/* Pine & Chain: location, course data from OpenStreetMap, and distance helpers. */
+(() => {
+  "use strict";
+  const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  const R = 6371008.8;
+  const rad = d => d * Math.PI / 180;
+
+  // Distance in meters between two [lat, lon] points.
+  function dist(a, b) {
+    if (!a || !b) return null;
+    const dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // Compass bearing in degrees from a to b.
+  function bearing(a, b) {
+    const y = Math.sin(rad(b[1] - a[1])) * Math.cos(rad(b[0]));
+    const x = Math.cos(rad(a[0])) * Math.sin(rad(b[0])) - Math.sin(rad(a[0])) * Math.cos(rad(b[0])) * Math.cos(rad(b[1] - a[1]));
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  // ---------- Units ----------
+  let units = "ft";
+  const setUnits = u => { units = u === "m" ? "m" : "ft"; };
+  const getUnits = () => units;
+  // Short distances (on a hole) in feet or meters.
+  const short = m => m == null ? "–" : units === "m" ? Math.round(m) : Math.round(m * 3.28084);
+  const shortU = () => units === "m" ? "m" : "ft";
+  // Longer distances (to a course) in miles or kilometers.
+  function far(m) {
+    if (m == null) return "";
+    if (units === "m") return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
+    const mi = m / 1609.344;
+    return mi < 0.2 ? `${Math.round(m * 3.28084 / 10) * 10} ft` : `${mi.toFixed(mi < 10 ? 1 : 0)} mi`;
+  }
+
+  // ---------- Live location ----------
+  const listeners = new Set();
+  let watchId = null, last = null, lastErr = null;
+  function emit() { listeners.forEach(f => { try { f(last, lastErr); } catch (e) {} }); }
+  function watch(fn) {
+    listeners.add(fn);
+    if (watchId == null && "geolocation" in navigator) {
+      try {
+        watchId = navigator.geolocation.watchPosition(p => {
+          last = { ll: [p.coords.latitude, p.coords.longitude], acc: p.coords.accuracy, at: p.timestamp };
+          lastErr = null; emit();
+        }, err => { lastErr = err.code === 1 ? "denied" : "unavailable"; emit(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+      } catch (e) { lastErr = "unavailable"; }
+    } else if (!("geolocation" in navigator)) lastErr = "unavailable";
+    if (last || lastErr) setTimeout(() => fn(last, lastErr), 0);
+    return () => { listeners.delete(fn); if (!listeners.size && watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } };
+  }
+  function once() {
+    return new Promise((res, rej) => {
+      if (!("geolocation" in navigator)) return rej(new Error("unavailable"));
+      if (last && Date.now() - last.at < 60000) return res(last);
+      navigator.geolocation.getCurrentPosition(p => {
+        last = { ll: [p.coords.latitude, p.coords.longitude], acc: p.coords.accuracy, at: p.timestamp };
+        res(last);
+      }, err => rej(new Error(err.code === 1 ? "denied" : "unavailable")), { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 });
+    });
+  }
+  const current = () => last;
+
+  // ---------- OpenStreetMap ----------
+  async function overpass(q) {
+    let lastE;
+    for (const url of OVERPASS) {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
+        const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
+        clearTimeout(t);
+        if (!res.ok) throw new Error("http " + res.status);
+        return await res.json();
+      } catch (e) { lastE = e; }
+    }
+    throw lastE || new Error("offline");
+  }
+  const center = e => e.center ? [e.center.lat, e.center.lon] : e.lat != null ? [e.lat, e.lon] : null;
+  const cleanName = t => (t.name || t["name:en"] || "").trim();
+
+  // Disc golf courses within radius meters of a point.
+  async function nearby(ll, radius = 40000) {
+    const q = `[out:json][timeout:25];nwr["leisure"="disc_golf_course"](around:${radius},${ll[0]},${ll[1]});out tags center;`;
+    const d = await overpass(q);
+    return d.elements.map(e => {
+      const t = e.tags || {};
+      return {
+        id: e.type[0] + e.id, osm: [e.type, e.id], name: cleanName(t) || "Unnamed course", ll: center(e),
+        holes: parseInt(t.holes, 10) || null, par: parseInt(t.par, 10) || null,
+        web: t.website || t["contact:website"] || "", access: t.access || "", fee: t.fee || "", lit: t.lit || "",
+        operator: t.operator || "", note: t.description || ""
+      };
+    }).filter(c => c.ll).map(c => ({ ...c, d: dist(ll, c.ll) })).sort((a, b) => a.d - b.d);
+  }
+
+  // Holes, tees and baskets mapped for one course.
+  async function holes(course) {
+    const [type, id] = course.osm;
+    const parts = `way(area.a)["disc_golf"="hole"];node(area.a)["disc_golf"~"^(tee|basket|pin|target)$"];`;
+    const around = `way(around:900,${course.ll[0]},${course.ll[1]})["disc_golf"="hole"];node(around:900,${course.ll[0]},${course.ll[1]})["disc_golf"~"^(tee|basket|pin|target)$"];`;
+    let q;
+    if (type === "way") q = `[out:json][timeout:25];way(${id});map_to_area->.a;(${parts});out geom;way(${id});out geom;`;
+    else if (type === "relation") q = `[out:json][timeout:25];rel(${id});map_to_area->.a;(${parts});out geom;`;
+    else q = `[out:json][timeout:25];(${around});out geom;`;
+    let d = await overpass(q);
+    let els = d.elements;
+    if (type !== "node" && !els.some(e => e.tags && e.tags.disc_golf)) {
+      d = await overpass(`[out:json][timeout:25];(${around});out geom;`); els = d.elements.concat(els);
+    }
+    const outline = els.find(e => e.type === "way" && e.id === id && e.geometry) || null;
+    const byRef = new Map();
+    const refOf = t => { const m = String(t.ref || t.name || "").match(/\d+/); return m ? +m[0] : null; };
+    const slot = n => { if (!byRef.has(n)) byRef.set(n, { n }); return byRef.get(n); };
+    els.filter(e => e.type === "way" && e.tags && e.tags.disc_golf === "hole" && e.geometry).forEach(e => {
+      const n = refOf(e.tags); if (n == null) return;
+      const h = slot(n);
+      const path = e.geometry.map(g => [g.lat, g.lon]);
+      if (!h.path || path.length > h.path.length) h.path = path;
+      h.tee = h.tee || path[0]; h.basket = h.basket || path[path.length - 1];
+      if (e.tags.par) h.par = parseInt(e.tags.par, 10) || h.par;
+      const len = parseFloat(String(e.tags.distance || e.tags.length || "").replace(/[^\d.]/g, ""));
+      if (len) h.len = /ft|'/.test(e.tags.distance || e.tags.length || "") ? len / 3.28084 : len;
+    });
+    els.filter(e => e.type === "node" && e.tags && e.tags.disc_golf).forEach(e => {
+      const n = refOf(e.tags); if (n == null) return;
+      const h = slot(n); const ll = [e.lat, e.lon];
+      if (e.tags.disc_golf === "tee") h.tee = ll; else h.basket = ll;
+      if (e.tags.par && !h.par) h.par = parseInt(e.tags.par, 10) || null;
+    });
+    const list = [...byRef.values()].filter(h => h.n > 0 && h.n < 60).sort((a, b) => a.n - b.n);
+    list.forEach(h => { if (!h.len && h.tee && h.basket) h.len = dist(h.tee, h.basket); if (!h.path && h.tee && h.basket) h.path = [h.tee, h.basket]; });
+    return { holes: list, outline: outline ? outline.geometry.map(g => [g.lat, g.lon]) : null, fetched: new Date().toISOString() };
+  }
+
+  // Town or address search, to look for courses somewhere else.
+  async function place(q) {
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } });
+    if (!res.ok) throw new Error("http");
+    const d = await res.json();
+    return d.map(x => ({ name: x.display_name, short: x.name || String(x.display_name).split(",")[0], ll: [+x.lat, +x.lon], cls: x.category || x.class, type: x.type, osm: [x.osm_type, +x.osm_id] }));
+  }
+
+  // ---------- Hole drawing ----------
+  // Draws a hole as SVG: fairway line from tee to basket, with the player's dot when close by.
+  function holeSVG(h, me, w = 320, hgt = 200) {
+    if (!h || !h.tee || !h.basket) return "";
+    const pts = (h.path || [h.tee, h.basket]).slice();
+    const all = pts.concat(me && dist(me, h.basket) < 600 ? [me] : []);
+    // Rotate so the hole plays bottom to top.
+    const b = bearing(h.tee, h.basket) * Math.PI / 180;
+    const lat0 = h.tee[0], k = Math.cos(rad(lat0));
+    const proj = p => { const x = (p[1] - h.tee[1]) * k * 111320, y = (p[0] - h.tee[0]) * 110540; return [x * Math.cos(b) - y * Math.sin(b), x * Math.sin(b) + y * Math.cos(b)]; };
+    const P = all.map(proj);
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const pad = 26;
+    const scale = Math.min((hgt - pad * 2) / Math.max(maxY - minY, 1), (w - pad * 2) / Math.max(maxX - minX, 1));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const toS = p => [w / 2 + (p[0] - cx) * scale, hgt / 2 - (p[1] - cy) * scale];
+    const line = pts.map(p => toS(proj(p)));
+    const d = line.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const [tx, ty] = line[0], [bx, by] = line[line.length - 1];
+    let meDot = "";
+    if (me && dist(me, h.basket) < 600) { const [mx, my] = toS(proj(me)); meDot = `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" class="me-halo"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" class="me"/>`; }
+    return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg" role="img" aria-label="Hole map from tee to basket">
+      <path d="${d}" class="fw"/><path d="${d}" class="fwline"/>
+      <rect x="${(tx - 9).toFixed(1)}" y="${(ty - 5).toFixed(1)}" width="18" height="10" rx="2" class="teepad"/>
+      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="16" class="ring"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" class="pin"/>
+      ${meDot}</svg>`;
+  }
+
+  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, holeSVG };
+})();

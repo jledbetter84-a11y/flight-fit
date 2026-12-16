@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/barlowcond-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -44,98 +45,138 @@
 
   <!-- PLAY -->
   <section class="view" id="view-play" aria-labelledby="playH">
-    <h1 class="sr" id="playH">Scorecard</h1>
+    <h1 class="sr" id="playH">Play</h1>
 
-    <div id="setup" class="col">
-      <div class="hero">
-        <h2>New round</h2>
-        <p>Unlimited history, players stay in the order you set, nothing to sign up for.</p>
-      </div>
+    <div id="setup">
+      <div class="band" id="nearHero"></div>
 
-      <form id="setupForm" class="sheet" autocomplete="off">
-        <div class="row">
-          <label class="lbl" for="course">Course</label>
-          <input id="course" class="input" list="courseList" placeholder="Where are you playing?" required>
-          <datalist id="courseList"></datalist>
-        </div>
-        <div class="row">
-          <label class="lbl" for="layout">Layout <span class="opt">optional</span></label>
-          <input id="layout" class="input" list="layoutList" placeholder="Main, Long tees, Winter">
-          <datalist id="layoutList"></datalist>
-        </div>
-        <div class="row">
-          <span class="lbl" id="holesLbl">Holes</span>
-          <div class="seg" role="group" aria-labelledby="holesLbl" id="holes">
-            <button type="button" data-v="9" aria-pressed="false">9</button>
-            <button type="button" data-v="18" aria-pressed="true">18</button>
-            <button type="button" data-v="custom" aria-pressed="false">Other</button>
+      <div class="col">
+        <form id="setupForm" class="form" autocomplete="off">
+          <h2 class="sect">New round</h2>
+          <div class="row">
+            <label class="lbl" for="course">Course</label>
+            <input id="course" class="input" list="courseList" placeholder="Where are you playing?" required>
+            <datalist id="courseList"></datalist>
           </div>
-          <input id="holesCustom" class="input num narrow" type="number" min="1" max="36" value="21" inputmode="numeric" hidden aria-label="Number of holes">
-          <p class="hint" id="layoutHint"></p>
-        </div>
-        <div class="row">
-          <span class="lbl">Players <span class="opt">they stay in this order</span></span>
-          <ol class="players" id="playerList"></ol>
-          <div class="addp">
-            <input id="newPlayer" class="input" placeholder="Add a player" enterkeyhint="done" aria-label="Player name">
-            <button type="button" class="btn" id="addPlayer">Add</button>
+          <div class="row">
+            <label class="lbl" for="layout">Layout <span class="opt">optional</span></label>
+            <input id="layout" class="input" list="layoutList" placeholder="Main, Long tees, Winter">
+            <datalist id="layoutList"></datalist>
           </div>
-          <div class="known" id="knownPlayers"></div>
-        </div>
-        <button type="submit" class="btn primary block">Start round</button>
-      </form>
-    </div>
-
-    <div id="live" class="col" hidden>
-      <div class="holehead">
-        <div class="hole-no"><span class="hn" id="holeNo">1</span><span class="of" id="holeOf">of 18</span></div>
-        <div class="parbox">
-          <span class="lbl" id="parLbl">Par</span>
-          <div class="pstep" role="group" aria-labelledby="parLbl">
-            <button type="button" id="parDown" aria-label="Lower par">&minus;</button>
-            <span class="pv" id="parVal">3</span>
-            <button type="button" id="parUp" aria-label="Raise par">+</button>
+          <div class="row">
+            <span class="lbl" id="holesLbl">Holes</span>
+            <div class="seg" role="group" aria-labelledby="holesLbl" id="holes">
+              <button type="button" data-v="9" aria-pressed="false">9</button>
+              <button type="button" data-v="18" aria-pressed="true">18</button>
+              <button type="button" data-v="custom" aria-pressed="false">Other</button>
+            </div>
+            <input id="holesCustom" class="input num narrow" type="number" min="1" max="36" value="21" inputmode="numeric" hidden aria-label="Number of holes">
+            <p class="hint" id="layoutHint"></p>
           </div>
-        </div>
-      </div>
-      <p class="where" id="liveWhere"></p>
-
-      <nav class="strip" id="strip" aria-label="Holes"></nav>
-
-      <ul class="scores" id="scores"></ul>
-
-      <div class="holenav">
-        <button type="button" class="btn" id="prevHole">Back</button>
-        <button type="button" class="btn primary" id="nextHole">Next hole</button>
-      </div>
-
-      <details class="card-toggle">
-        <summary>Full scorecard</summary>
-        <div class="tablewrap" id="liveCard"></div>
-      </details>
-
-      <div class="livefoot">
-        <button type="button" class="link danger" id="discardRound">Discard this round</button>
+          <div class="row">
+            <span class="lbl">Players <span class="opt">they stay in this order</span></span>
+            <ol class="players" id="playerList"></ol>
+            <div class="addp">
+              <input id="newPlayer" class="input" placeholder="Add a player" enterkeyhint="done" aria-label="Player name">
+              <button type="button" class="btn" id="addPlayer">Add</button>
+            </div>
+            <div class="known" id="knownPlayers"></div>
+          </div>
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="trackStats"><span><b>Track stats</b><small>Fairway hits, circle 1 in regulation and OB, for every player.</small></span></label>
+          </div>
+          <button type="submit" class="btn primary block">Start round</button>
+        </form>
       </div>
     </div>
 
-    <div id="summary" class="col" hidden></div>
+    <div id="live" hidden>
+      <div class="band sign">
+        <div class="sign-in">
+          <div class="sign-top">
+            <div class="hole-no"><span class="hn" id="holeNo">1</span><span class="of" id="holeOf">of 18</span></div>
+            <div class="sign-facts">
+              <div class="parbox">
+                <span class="k" id="parLbl">Par</span>
+                <div class="pstep" role="group" aria-labelledby="parLbl">
+                  <button type="button" id="parDown" aria-label="Lower par">&minus;</button>
+                  <span class="pv" id="parVal">3</span>
+                  <button type="button" id="parUp" aria-label="Raise par">+</button>
+                </div>
+              </div>
+              <div class="lenbox" id="lenBox"></div>
+            </div>
+          </div>
+          <div class="sign-map" id="holeMap"></div>
+          <div class="gps" id="gps"></div>
+          <p class="where" id="liveWhere"></p>
+        </div>
+      </div>
+
+      <div class="col">
+        <nav class="strip" id="strip" aria-label="Holes"></nav>
+
+        <ul class="scores" id="scores"></ul>
+
+        <div class="holenav">
+          <button type="button" class="btn" id="prevHole">Back</button>
+          <button type="button" class="btn primary" id="nextHole">Next hole</button>
+        </div>
+
+        <details class="card-toggle">
+          <summary>Full scorecard</summary>
+          <div class="tablewrap" id="liveCard"></div>
+        </details>
+
+        <div class="livefoot">
+          <button type="button" class="link" id="fixPins">Fix this hole's tee or basket</button>
+          <button type="button" class="link danger" id="discardRound">Discard this round</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="summary" hidden></div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="view" id="view-courses" aria-labelledby="coursesH" hidden>
+    <div class="band">
+      <div class="band-in">
+        <h1 id="coursesH">Courses</h1>
+        <p id="coursesSub">Every mapped course near you, free.</p>
+        <form class="search" id="courseSearch" role="search">
+          <input type="search" id="cq" class="input" placeholder="Search by course or town" aria-label="Search courses or a town" enterkeyhint="search">
+          <button type="submit" class="btn">Search</button>
+        </form>
+      </div>
+    </div>
+    <div class="col">
+      <div id="courseList2"></div>
+    </div>
+  </section>
+
+  <!-- COURSE DETAIL -->
+  <section class="view" id="view-course" aria-label="Course" hidden>
+    <div id="courseDetail"></div>
   </section>
 
   <!-- ROUNDS -->
   <section class="view" id="view-rounds" aria-labelledby="roundsH" hidden>
-    <div class="col">
-      <div class="hero">
+    <div class="band">
+      <div class="band-in">
         <h1 id="roundsH">Rounds</h1>
         <p id="roundsSub"></p>
+        <div class="filters" id="filters"></div>
+        <div class="stats" id="stats"></div>
       </div>
-      <div class="stats" id="stats"></div>
-      <div class="filters" id="filters"></div>
+    </div>
+    <div class="col">
+      <div id="insights"></div>
       <ul class="rounds" id="roundList"></ul>
 
       <section class="tools" aria-labelledby="dataH">
-        <h2 id="dataH">Your data</h2>
-        <p>Everything stays on this phone. There's no account, and nobody else can see it.</p>
+        <h2 class="sect" id="dataH">Your data</h2>
+        <p class="lede">Everything stays on this phone. There's no account, and nobody else can see it.</p>
         <div class="toolrow">
           <div>
             <b>Bring over your UDisc rounds</b>
@@ -155,21 +196,42 @@
           </div>
         </div>
       </section>
+
+      <section class="tools" aria-labelledby="setH">
+        <h2 class="sect" id="setH">Settings</h2>
+        <div class="toolrow">
+          <div><b>Distances</b><span>Used for the hole, the basket and measured throws.</span></div>
+          <div class="seg small" role="group" aria-label="Distance units" id="unitsSet">
+            <button type="button" data-v="ft" aria-pressed="true">Feet</button>
+            <button type="button" data-v="m" aria-pressed="false">Meters</button>
+          </div>
+        </div>
+        <div class="toolrow">
+          <div><b>Keep the screen on during a round</b><span>So the scorecard is there when you look down.</span></div>
+          <label class="switch bare"><input type="checkbox" id="wakeSet" checked><span class="sr">Keep the screen on</span></label>
+        </div>
+      </section>
     </div>
   </section>
 
   <!-- ROUND DETAIL -->
   <section class="view" id="view-round" aria-label="Round" hidden>
-    <div class="col" id="roundDetail"></div>
+    <div id="roundDetail"></div>
   </section>
 
   <!-- BAG -->
   <section class="view wide" id="view-bag" aria-labelledby="bagTitle" hidden>
-    <div class="wrap">
-      <div class="hero">
+    <div class="band">
+      <div class="band-in">
         <h1 id="bagTitle">Your bag</h1>
         <p>Printed flight numbers assume a pro arm. Set how far you throw to see how each disc flies for you, what belongs in your bag, and where the gaps are.</p>
       </div>
+    </div>
+    <div class="wrap">
+      <section class="panel throws" id="throwsPanel" aria-labelledby="throwsH" hidden>
+        <div class="panel-h"><h2 id="throwsH">Measured throws</h2><span class="sub">From the GPS during your rounds</span></div>
+        <ol class="throwlist" id="throwList"></ol>
+      </section>
 
       <section class="arm sheet" aria-label="Your arm">
         <div>
@@ -264,6 +326,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
     <span>Play</span>
   </a>
+  <a href="#courses" data-tab="courses">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+    <span>Courses</span>
+  </a>
   <a href="#rounds" data-tab="rounds">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
     <span>Rounds</span>
@@ -276,7 +342,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="sheetwrap" id="sheet" hidden></div>
+
+<script src="vendor/leaflet.js"></script>
 <script src="flight.js"></script>
+<script src="geo.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
