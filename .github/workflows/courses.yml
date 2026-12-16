@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 6 3 * *"
-  push:
-    branches: [pine-and-chain-v1]
-    paths: [".github/workflows/courses.yml", "tools/build_courses.py"]
 
 permissions:
   contents: write
@@ -54,6 +51,7 @@ jobs:
           git add data/courses
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Update course list from OpenStreetMap"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
           curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true

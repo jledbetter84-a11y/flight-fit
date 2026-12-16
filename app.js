@@ -212,7 +212,10 @@
     startLive();
     if (ui.hole >= r.pars.length) ui.hole = r.pars.length - 1;
     const h = ui.hole, par = r.pars[h];
-    $("#holeNo").textContent = h + 1;
+    const hn = $("#holeNo");
+    hn.textContent = h + 1;
+    if (ui.shown && ui.shown.id === r.id && ui.shown.h !== h) { hn.classList.remove("in-n", "in-p"); void hn.offsetWidth; hn.classList.add(h > ui.shown.h ? "in-n" : "in-p"); }
+    ui.shown = { id: r.id, h };
     $("#holeOf").textContent = `of ${r.pars.length}`;
     $("#parVal").textContent = par;
     $("#liveWhere").textContent = r.layout || "";
@@ -227,7 +230,7 @@
       const shown = s ?? par;
       return `<li class="${s == null ? "unset" : ""}">
         <div class="srow">
-          <div class="who"><span class="pn">${esc(pname(id))}</span><span class="tp ${parClass(tp)}">${fmtPar(tp)}<small>${total(r, id) || ""}</small></span></div>
+          <div class="who"><span class="pn">${esc(pname(id))}</span><span class="tp ${parClass(tp)}">${played(r, id).length ? `${fmtPar(tp)} <small>through ${played(r, id).length}</small>` : ""}</span></div>
           <div class="step" role="group" aria-label="${esc(pname(id))} strokes on hole ${h + 1}">
             <button type="button" data-d="-1" data-p="${id}" aria-label="One fewer">&minus;</button>
             <button type="button" class="sv k-${scoreKind(s, par)}" data-set="${id}" aria-label="${s == null ? "Not scored. Tap to record par" : s + " strokes"}">${shown}</button>
@@ -239,13 +242,27 @@
     $("#nextHole").textContent = last ? "Finish round" : "Next hole";
     $("#prevHole").disabled = h === 0;
     $("#liveCard").innerHTML = cardTable(r, h);
+    if (ui.pop) { const sv = $(`#scores [data-set="${ui.pop}"]`); if (sv) sv.classList.add("pop"); ui.pop = null; }
     renderSign();
   }
+  let aceT;
+  function showAce(name, hole) {
+    const a = $("#ace"), art = $("#aceArt");
+    const src = document.querySelector(".sp-art");
+    if (src && !art.firstChild) art.appendChild(src.cloneNode(true));
+    else if (art.firstChild) { const c = art.firstChild.cloneNode(true); art.replaceChildren(c); }
+    $("#aceWho").textContent = `${name} on hole ${hole}`;
+    a.hidden = false; requestAnimationFrame(() => a.classList.add("on"));
+    if (navigator.vibrate) navigator.vibrate([20, 60, 20, 60, 40]);
+    clearTimeout(aceT); aceT = setTimeout(hideAce, 2600);
+  }
+  function hideAce() { const a = $("#ace"); a.classList.remove("on"); setTimeout(() => { if (!a.classList.contains("on")) a.hidden = true; }, 260); }
+  $("#ace").addEventListener("click", () => { clearTimeout(aceT); hideAce(); });
   function statChips(r, id, h) {
     const st = ((r.stats || {})[id] || [])[h] || { fw: null, c1: null, ob: 0 };
     const t = (k, label) => `<button type="button" class="chipt" data-st="${k}" data-p="${id}" aria-pressed="${st[k] === true}">${label}</button>`;
     return `<div class="stats-row" role="group" aria-label="${esc(pname(id))} stats on hole ${h + 1}">
-      ${t("fw", "Fairway hit")}${t("c1", "Circle 1 in reg")}
+      ${t("fw", "Fairway")}${t("c1", "C1 in reg")}
       <span class="obc"><button type="button" class="chipt${st.ob ? " on" : ""}" data-st="ob" data-p="${id}" aria-label="Add an OB">OB${st.ob ? " " + st.ob : ""}</button>${st.ob ? `<button type="button" class="obx" data-st="obx" data-p="${id}" aria-label="Remove an OB">&minus;</button>` : ""}</span>
     </div>`;
   }
@@ -263,11 +280,14 @@
       if (k === "ob") st.ob = (st.ob || 0) + 1; else if (k === "obx") st.ob = Math.max(0, (st.ob || 0) - 1); else st[k] = st[k] === true ? false : true;
       save(); renderPlay(); return;
     }
-    if (b.dataset.set) { const cur = r.scores[b.dataset.set][ui.hole]; setScore(b.dataset.set, cur == null ? par : cur); return; }
+    if (b.dataset.set) { const cur = r.scores[b.dataset.set][ui.hole]; ui.pop = b.dataset.set; setScore(b.dataset.set, cur == null ? par : cur); return; }
     const pid = b.dataset.p, d = +b.dataset.d;
     const cur = r.scores[pid][ui.hole];
-    setScore(pid, (cur == null ? par : cur) + d);
-    if (navigator.vibrate) navigator.vibrate(8);
+    const next = Math.max(1, (cur == null ? par : cur) + d);
+    ui.pop = pid;
+    setScore(pid, next);
+    if (next === 1 && cur !== 1 && par > 1) showAce(pname(pid), ui.hole + 1);
+    else if (navigator.vibrate) navigator.vibrate(8);
   });
   $("#strip").addEventListener("click", e => { const b = e.target.closest("[data-hole]"); if (b) { ui.hole = +b.dataset.hole; renderPlay(); } });
   $("#parUp").addEventListener("click", () => changePar(1));
@@ -304,8 +324,16 @@
   function podium(r) {
     const ranked = r.players.slice().sort((a, b) => (toPar(r, a) ?? 99) - (toPar(r, b) ?? 99));
     const best = toPar(r, ranked[0]);
-    return `<ol class="podium">${ranked.map(id => { const tp = toPar(r, id); return `
-      <li class="${r.players.length > 1 && tp === best ? "lead" : ""}"><span class="pn">${esc(pname(id))}</span><span class="big ${parClass(tp)}">${fmtPar(tp)}</span><span class="tot">${total(r, id)} throws</span></li>`; }).join("")}</ol>`;
+    return `<ol class="podium">${ranked.map((id, i) => { const tp = toPar(r, id); return `
+      <li style="--i:${i}" class="${r.players.length > 1 && tp === best ? "lead" : ""}"><span class="pn">${esc(pname(id))}</span><span class="big ${parClass(tp)}" data-count="${tp ?? ""}">${fmtPar(tp)}</span><span class="tot">${total(r, id)} throws</span></li>`; }).join("")}</ol>`;
+  }
+  function verdict(r) {
+    const tps = r.players.map(id => ({ id, tp: toPar(r, id) })).filter(x => x.tp != null).sort((a, b) => a.tp - b.tp);
+    if (!tps.length) return "Round done";
+    if (tps.length === 1) return `${esc(pname(tps[0].id))} shot ${fmtPar(tps[0].tp)}`;
+    const gap = tps[1].tp - tps[0].tp;
+    if (gap === 0) return tps.every(x => x.tp === tps[0].tp) ? `All square at ${fmtPar(tps[0].tp)}` : `A tie at the top, ${fmtPar(tps[0].tp)}`;
+    return `${esc(pname(tps[0].id))} wins by ${gap}`;
   }
   function statsTable(r) {
     if (!r.track || !r.stats) return "";
@@ -321,8 +349,8 @@
     if (!r) { ui.summary = null; renderPlay(); return; }
     $("#summary").innerHTML = `
       <div class="band"><div class="band-in">
-        <h1 class="hname">Round done</h1>
-        <p class="facts">${esc(r.course)}${r.layout ? " · " + esc(r.layout) : ""} · ${dayStr(r.start)}</p>
+        <h1 class="verdict">${verdict(r)}</h1>
+        <p class="facts">${esc(r.course)}${r.layout ? ", " + esc(r.layout) : ""}<br>${dayStr(r.start)}</p>
       </div></div>
       <div class="col">
         ${podium(r)}
@@ -334,6 +362,12 @@
           <button type="button" class="btn primary" id="sumAgain">Play again</button>
         </div>
       </div>`;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("#summary [data-count]").forEach((el, i) => {
+      const end = +el.dataset.count; if (el.dataset.count === "" || !end) return;
+      const t0 = performance.now() + 180 + i * 110, dur = 650;
+      const tick = now => { const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtPar(Math.round(end * e)); if (k < 1) requestAnimationFrame(tick); };
+      el.textContent = fmtPar(0); requestAnimationFrame(tick);
+    });
     $("#sumDone").onclick = () => { ui.summary = null; renderPlay(); window.scrollTo(0, 0); };
     $("#sumShare").onclick = () => shareRound(r);
     $("#sumAgain").onclick = () => { ui.summary = null; startRound({ course: r.course, layout: r.layout, holes: r.pars.length, players: r.players.slice(), courseId: r.courseId, track: r.track }); };
@@ -402,7 +436,7 @@
     return `<li><a href="#round/${r.id}">
       <span class="d">${dateStr(r.start)}${r.source === "udisc" ? ' <span class="tag">UDisc</span>' : ""}</span>
       <span class="c">${esc(r.course)}</span>
-      <span class="l">${r.layout ? esc(r.layout) + " · " : ""}${r.pars.length} holes${others ? " · " + others : ""}</span>
+      <span class="l">${r.layout ? esc(r.layout) + ", " : ""}${r.pars.length} holes${others ? ", " + others : ""}</span>
       <span class="s ${parClass(tp)}">${fmtPar(tp)}</span>
     </a></li>`;
   }
@@ -431,7 +465,7 @@
           <path d="${d}" class="ln"/>
           ${vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === vals.length - 1 ? 5 : 2.6}" class="${i === vals.length - 1 ? "last" : "pt"}"/>`).join("")}
         </svg>
-        <p class="ins-f">Last ${vals.length} full rounds, lower is better. Most recent: ${fmtPar(lastV)}.</p>
+        <p class="ins-f">Your last ${vals.length} full rounds, best scores at the top. Most recent: ${fmtPar(lastV)}.</p>
       </section>`;
     }
     const mix = { under: 0, par: 0, bogey: 0, worse: 0 }; let n = 0;
@@ -470,7 +504,7 @@
       <div class="band"><div class="band-in">
         <a class="back light" href="#rounds">&larr; Rounds</a>
         <h1 class="hname">${c ? `<a href="#course/${encodeURIComponent(c.id)}">${esc(r.course)}</a>` : esc(r.course)}</h1>
-        <p class="facts">${r.layout ? esc(r.layout) + " · " : ""}${dayStr(r.start)}${r.source === "udisc" ? " · brought over from UDisc" : ""}</p>
+        <p class="facts">${r.layout ? esc(r.layout) + ", " : ""}${dayStr(r.start)}${r.source === "udisc" ? ", brought over from UDisc" : ""}</p>
       </div></div>
       <div class="col">
         ${podium(r)}
@@ -504,7 +538,7 @@
 
   // ---------- Share picture of a round ----------
   async function roundImage(r) {
-    try { await document.fonts.ready; await Promise.all(["800 90px 'Barlow Condensed'", "700 60px 'Barlow Condensed'", "500 34px Barlow", "600 30px 'IBM Plex Mono'"].map(f => document.fonts.load(f))); } catch (e) {}
+    try { await document.fonts.ready; await Promise.all(["800 90px 'Barlow Condensed'", "700 60px 'Barlow Condensed'", "500 34px Barlow", "600 30px 'Barlow Condensed'"].map(f => document.fonts.load(f))); } catch (e) {}
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
     const pine = "#1c3a2e", cream = "#eef2ea", orange = "#f06a2e", green = "#7fd6ae";
@@ -527,7 +561,7 @@
     lines.push(line);
     let y = 190; lines.slice(0, 2).forEach(l => { x.fillText(l, M, y); y += 100; });
     x.fillStyle = "rgba(238,242,234,.72)"; x.font = "500 36px Barlow, sans-serif";
-    x.fillText([r.layout, dayStr(r.start), r.pars.length + " holes, par " + (r.parTotal ?? r.pars.reduce((a, b) => a + b, 0))].filter(Boolean).join("  ·  "), M, y + 6);
+    x.fillText([r.layout, dayStr(r.start), r.pars.length + " holes, par " + (r.parTotal ?? r.pars.reduce((a, b) => a + b, 0))].filter(Boolean).join(", "), M, y + 6);
     y += 90;
     const ranked = r.players.slice().sort((a, b) => (toPar(r, a) ?? 99) - (toPar(r, b) ?? 99)).slice(0, 5);
     const rowH = ranked.length > 3 ? 128 : 160;
@@ -548,18 +582,18 @@
     const n = Math.min(r.pars.length, 27), per = n > 9 ? Math.ceil(n / Math.ceil(n / 9)) : n;
     const cell = Math.min(96, (W - M * 2) / per);
     let gy = Math.max(y + 40, H - 120 - Math.ceil(n / per) * (cell + 18));
-    x.font = "600 24px 'IBM Plex Mono', monospace";
+    x.font = "600 24px 'Barlow Condensed', sans-serif";
     for (let i = 0; i < n; i++) {
       const col = i % per, row = Math.floor(i / per), cx = M + col * cell + cell / 2, cy = gy + row * (cell + 18) + cell / 2;
       const s = sc[i], k = scoreKind(s, r.pars[i]);
-      x.fillStyle = "rgba(238,242,234,.45)"; x.textAlign = "center"; x.font = "500 20px 'IBM Plex Mono', monospace"; x.fillText(String(i + 1), cx, cy - cell * .34);
+      x.fillStyle = "rgba(238,242,234,.45)"; x.textAlign = "center"; x.font = "500 20px 'Barlow Condensed', sans-serif"; x.fillText(String(i + 1), cx, cy - cell * .34);
       x.lineWidth = 3;
       if (k === "birdie") { x.strokeStyle = green; x.beginPath(); x.arc(cx, cy + 8, cell * .26, 0, Math.PI * 2); x.stroke(); }
       if (k === "eagle" || k === "ace") { x.fillStyle = green; x.beginPath(); x.arc(cx, cy + 8, cell * .26, 0, Math.PI * 2); x.fill(); }
       if (k === "bogey") { x.strokeStyle = orange; x.strokeRect(cx - cell * .25, cy + 8 - cell * .25, cell * .5, cell * .5); }
       if (k === "double") { x.fillStyle = orange; x.fillRect(cx - cell * .25, cy + 8 - cell * .25, cell * .5, cell * .5); }
       x.fillStyle = (k === "eagle" || k === "ace") ? pine : k === "double" ? pine : cream;
-      x.font = "600 30px 'IBM Plex Mono', monospace"; x.fillText(s == null ? "" : String(s), cx, cy + 19);
+      x.font = "600 30px 'Barlow Condensed', sans-serif"; x.fillText(s == null ? "" : String(s), cx, cy + 19);
     }
     x.textAlign = "left";
     x.fillStyle = "rgba(238,242,234,.5)"; x.font = "500 26px Barlow, sans-serif";
@@ -591,7 +625,7 @@
     if (!db.throws.length) return;
     const u = G.shortU(), best = db.throws.reduce((a, t) => t.m > a.m ? t : a);
     $("#throwList").innerHTML = `<li class="tbest"><span class="tv">${G.short(best.m)}<small>${u}</small></span><span class="tw">Your longest, ${esc(best.course || "a round")}${best.hole ? " hole " + best.hole : ""}, ${dateStr(best.at)}</span></li>` +
-      db.throws.slice(0, 12).map(t => `<li><span class="tv">${G.short(t.m)}<small>${u}</small></span><span class="tw">${esc(t.course || "")}${t.hole ? " · hole " + t.hole : ""} · ${dateStr(t.at)}</span><button type="button" class="icon" data-rmthrow="${t.id}" aria-label="Delete this throw">&times;</button></li>`).join("");
+      db.throws.slice(0, 12).map(t => `<li><span class="tv">${G.short(t.m)}<small>${u}</small></span><span class="tw">${esc(t.course || "")}${t.hole ? ", hole " + t.hole : ""}, ${dateStr(t.at)}</span><button type="button" class="icon" data-rmthrow="${t.id}" aria-label="Delete this throw">&times;</button></li>`).join("");
   }
   $("#throwList").addEventListener("click", async e => {
     const b = e.target.closest("[data-rmthrow]"); if (!b) return;
@@ -820,7 +854,7 @@
     $("#lenBox").innerHTML = g && g.len ? `<span class="k">Length</span><span class="lv">${G.short(g.len)}<small>${u}</small></span>` : "";
     const drawn = !!(g && g.tee && g.basket);
     $("#holeMap").hidden = !drawn;
-    $("#holeMap").innerHTML = drawn ? G.holeSVG(g, me, 340, 130) : "";
+    $("#holeMap").innerHTML = drawn ? G.holeSVG(g, me, 340, 190) : "";
     let main = "";
     if (live.measure) {
       const d = me ? G.dist(live.measure.from, me) : null;
@@ -869,7 +903,7 @@
   function openSheet(kind, html) {
     sheetKind = kind;
     const s = $("#sheet");
-    s.innerHTML = `<div class="sheetcard" role="dialog" aria-modal="true" aria-label="${kind === "pins" ? "Tee and basket" : "Share"}"><div class="grab" aria-hidden="true"></div><div id="sheetBody">${html}</div></div>`;
+    s.innerHTML = `<div class="sheetcard" role="dialog" aria-modal="true" aria-label="${kind === "pins" ? "Tee and basket" : kind === "install" ? "Add to Home Screen" : "Share"}"><div class="grab" aria-hidden="true"></div><div id="sheetBody">${html}</div></div>`;
     s.hidden = false; document.body.classList.add("locked");
     requestAnimationFrame(() => s.classList.add("on"));
   }
@@ -966,7 +1000,7 @@
     return `<li class="crow">
       <a href="#course/${encodeURIComponent(c.id)}">
         <span class="cn">${esc(c.name)}</span>
-        <span class="cm">${[n && n + " holes", p && "par " + p, roundsAt(c).length && roundsAt(c).length + " played"].filter(Boolean).join(" · ") || "Holes not mapped yet"}</span>
+        <span class="cm">${[n && n + " holes", p && "par " + p, roundsAt(c).length && roundsAt(c).length + " played"].filter(Boolean).join(", ") || "Holes not mapped yet"}</span>
         ${a ? `<span class="cd">${num}<small>${unit}</small></span>` : ""}
       </a>
       <button type="button" class="fav" data-fav="${esc(c.id)}" aria-pressed="${fav}" aria-label="${fav ? "Remove from" : "Add to"} favorites">${starSvg}</button>
@@ -1048,7 +1082,7 @@
         <div class="band-in">
           <a class="back light" href="#courses">&larr; Courses</a>
           <h1 class="hname">${esc(c.name)}</h1>
-          <dl class="facts4">${facts.map(([v, k]) => `<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
+          <dl class="facts4">${facts.map(([v, k]) => `<div><dt>${k}</dt><dd>${esc(String(v)).replace(/ (ft|m|mi|km)$/, "<small>$1</small>")}</dd></div>`).join("")}</dl>
           <div class="acts">
             <button type="button" class="btn accent" id="cPlay">Play here</button>
             ${dir ? `<a class="btn onpine" href="${dir}" target="_blank" rel="noopener">Directions</a>` : ""}
@@ -1090,7 +1124,7 @@
     if (cmap) { cmap.remove(); cmap = null; }
     cmap = L.map(el, { zoomControl: false, scrollWheelZoom: false, tap: true, attributionControl: true });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(cmap);
-    L.control.zoom({ position: "bottomright" }).addTo(cmap);
+    cmap.attributionControl.setPrefix(false);
     const pts = [], opts = [];
     const m = c.map;
     if (m && m.outline && m.outline.length > 2) { L.polygon(m.outline, { color: "#24493a", weight: 2, fillColor: "#24493a", fillOpacity: .08, interactive: false }).addTo(cmap); opts.push(...m.outline); }
@@ -1107,18 +1141,29 @@
     if (f && f.ll && G.dist(f.ll, c.ll) < 5000) L.circleMarker(f.ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#2a7de1", fillOpacity: 1 }).addTo(cmap);
   }
 
-  // ---------- Install tip ----------
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  if (!standalone && /iPhone|iPad/.test(navigator.userAgent) && !localStorage.getItem("pinechain.tip")) {
-    const tip = document.createElement("p"); tip.className = "tip";
-    tip.innerHTML = `Keep it on your home screen: tap Share, then Add to Home Screen. <button type="button" class="link">Got it</button>`;
-    tip.querySelector("button").onclick = () => { localStorage.setItem("pinechain.tip", "1"); tip.remove(); };
-    $("#setup .col").prepend(tip);
-  }
-
   // ---------- Offline ----------
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
   initSetup();
   route();
+
+  // Launch moment, once per visit.
+  (() => {
+    const sp = $("#splash"); if (!sp || sp.hidden) return;
+    try { sessionStorage.setItem("pc.sp", "1"); } catch (e) {}
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; sp.classList.add("out"); setTimeout(() => { sp.hidden = true; installHint(); }, 420); };
+    sp.addEventListener("click", end); setTimeout(end, 1900);
+  })();
+  if ($("#splash").hidden) setTimeout(installHint, 600);
+  function installHint() {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!ios || navigator.standalone || matchMedia("(display-mode: standalone)").matches) return;
+    if (localStorage.getItem("pc.hint") || localStorage.getItem("pinechain.tip")) return;
+    localStorage.setItem("pc.hint", "1");
+    openSheet("install", `<h2>Put it on your Home Screen</h2>
+      <p>Pine &amp; Chain opens full screen from there and keeps working when the course has no signal.</p>
+      <ol class="steps"><li>Tap the Share button at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li></ol>
+      <button type="button" class="btn primary block" data-close>Got it</button>`);
+  }
 })();
