@@ -11,10 +11,10 @@ from fetch_overpass import SERVERS, UA
 
 def ask(q):
     data = urllib.parse.urlencode({"data": q}).encode()
-    for attempt in range(8):
+    for attempt in range(4):
         try:
             req = urllib.request.Request(SERVERS[attempt % len(SERVERS)], data=data, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=70) as r:
                 return json.load(r).get("elements", [])
         except Exception as e:
             print("  retry:", e); time.sleep(5 * (attempt + 1))
@@ -27,8 +27,8 @@ def dist(a, b):
 
 def place(name, box):
     bb = "%s,%s,%s,%s" % tuple(box)
-    esc = re.escape(name).replace('"', '\\"')
-    els = ask(f'[out:json][timeout:60];nwr["name"~"^{esc}$",i]({bb});out center tags;')
+    nm = name.replace('"', '\\"')
+    els = ask(f'[out:json][timeout:50];nwr["name"="{nm}"]({bb});out center tags;')
     if not els: return None
     rank = lambda e: (0 if (e.get("tags", {}).get("leisure") in ("park", "recreation_ground", "nature_reserve", "pitch")) else
                       1 if e.get("tags", {}).get("amenity") in ("school", "university", "college") else 2,
