@@ -26,22 +26,26 @@ jobs:
       - name: Pull disc golf data for every US state
         run: |
           set -euo pipefail
-          states="alabama alaska arizona arkansas california colorado connecticut delaware district-of-columbia florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada new-hampshire new-jersey new-mexico new-york north-carolina north-dakota ohio oklahoma oregon pennsylvania puerto-rico rhode-island south-carolina south-dakota tennessee texas utah vermont virginia washington west-virginia wisconsin wyoming"
-          : > all.geojsonseq
-          for s in $states; do
-            echo "::group::$s"
-            ok=0
-            for try in 1 2 3; do
-              if curl -fsSL --retry 3 -A "PineAndChain-course-build (github.com/jledbetter84-a11y/flight-fit)" -o state.pbf "https://download.geofabrik.de/north-america/us/$s-latest.osm.pbf"; then ok=1; break; fi
-              sleep 20
-            done
-            if [ "$ok" != 1 ]; then echo "Skipped $s"; echo "::endgroup::"; continue; fi
-            osmium tags-filter state.pbf nwr/leisure=disc_golf_course nwr/sport=disc_golf nwr/disc_golf -o dg.osm.pbf --overwrite
-            osmium export dg.osm.pbf -f geojsonseq --add-unique-id=type_id -o part.geojsonseq --overwrite
-            cat part.geojsonseq >> all.geojsonseq
-            rm -f state.pbf dg.osm.pbf part.geojsonseq
-            echo "::endgroup::"
+          mkdir -p parts
+          cat > one.sh <<'SH'
+          #!/usr/bin/env bash
+          s="$1"; d="work-$s"; mkdir -p "$d"
+          for try in 1 2 3; do
+            if curl -fsSL --retry 3 --connect-timeout 30 -A "PineAndChain-course-build (github.com/jledbetter84-a11y/flight-fit)" \
+                 -o "$d/state.pbf" "https://download.geofabrik.de/north-america/us/$s-latest.osm.pbf"; then
+              osmium tags-filter "$d/state.pbf" nwr/leisure=disc_golf_course nwr/sport=disc_golf nwr/disc_golf -o "$d/dg.osm.pbf" --overwrite
+              osmium export "$d/dg.osm.pbf" -f geojsonseq --add-unique-id=type_id -o "parts/$s.geojsonseq" --overwrite
+              rm -rf "$d"; echo "Done $s"; exit 0
+            fi
+            sleep 20
           done
+          rm -rf "$d"; echo "Skipped $s"
+          SH
+          chmod +x one.sh
+          states="alabama alaska arizona arkansas california colorado connecticut delaware district-of-columbia florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada new-hampshire new-jersey new-mexico new-york north-carolina north-dakota ohio oklahoma oregon pennsylvania puerto-rico rhode-island south-carolina south-dakota tennessee texas utah vermont virginia washington west-virginia wisconsin wyoming"
+          printf '%s\n' $states | xargs -P 6 -I{} ./one.sh {}
+          cat parts/*.geojsonseq > all.geojsonseq
+          ls parts | wc -l
       - name: Build tiles
         run: python3 tools/build_courses.py all.geojsonseq data/courses
       - name: Save the course list
