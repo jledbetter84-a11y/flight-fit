@@ -121,9 +121,33 @@
   // Disc golf courses within radius meters of a point. Built-in list first, live map as a backup.
   async function nearby(ll, radius = 40000) {
     const mine = await local(ll, radius);
-    if (mine && mine.length) return mine;
-    try { return await live(ll, radius); }
+    if (mine && mine.length) return nameParks(mine);
+    try { return nameParks(await live(ll, radius)); }
     catch (e) { if (mine) return mine; throw e; }
+  }
+  // Many mapped courses carry no name of their own. Borrow the name of the park they sit in.
+  const PARKS = "pinechain.parks";
+  async function nameParks(list) {
+    let memo = {}; try { memo = JSON.parse(localStorage.getItem(PARKS) || "{}"); } catch (e) {}
+    let asked = 0;
+    for (const c of list.slice(0, 8)) {
+      if (c.name !== "Unnamed course" || !c.ll) continue;
+      if (memo[c.id] === undefined && asked < 3) {
+        asked++;
+        try {
+          const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${c.ll[0]}&lon=${c.ll[1]}`, { headers: { "Accept": "application/json" }, signal: ctl.signal });
+          clearTimeout(t);
+          const d = r.ok ? await r.json() : null, a = (d && d.address) || {};
+          memo[c.id] = (d && d.name) || a.park || a.leisure || a.neighbourhood || a.suburb || "";
+          if (asked < 3) await new Promise(ok => setTimeout(ok, 1100));
+        } catch (e) { continue; }
+      }
+      const park = memo[c.id];
+      if (park) c.name = /disc golf/i.test(park) ? park : park + " disc golf";
+    }
+    try { localStorage.setItem(PARKS, JSON.stringify(memo)); } catch (e) {}
+    return list;
   }
   async function live(ll, radius) {
     const q = `[out:json][timeout:25];(nwr["leisure"="disc_golf_course"](around:${radius},${ll[0]},${ll[1]});nwr["sport"="disc_golf"]["disc_golf"!~"."](around:${radius},${ll[0]},${ll[1]}););out tags center;`;

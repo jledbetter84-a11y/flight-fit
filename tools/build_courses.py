@@ -37,6 +37,7 @@ r5 = lambda v: round(v, 5)
 ll = lambda c: [r5(c[1]), r5(c[0])]
 num = lambda t: (lambda m: int(m.group()) if m else None)(re.search(r"\d+", str(t.get("ref") or t.get("name") or "")))
 
+PART = re.compile(r"\b(hole\s*\d+|tee|basket|pin)\b", re.I)
 courses, holes, points, seen = {}, [], [], set()
 with open(src, encoding="utf-8") as f:
     for line in f:
@@ -53,6 +54,8 @@ with open(src, encoding="utf-8") as f:
         elif dg in POINT_KINDS and g["type"] == "Point":
             points.append({"n": num(p), "kind": dg, "ll": ll(g["coordinates"]), "par": p.get("par")})
         elif p.get("leisure") == "disc_golf_course" or (p.get("sport") == "disc_golf" and not dg):
+            if g["type"] == "Point" and p.get("leisure") != "disc_golf_course" and PART.search(p.get("name") or ""):
+                continue  # a single tee or basket tagged loosely, not a course
             rs = rings(g)
             pts = [c for r in rs for c in r]
             if not pts: continue
