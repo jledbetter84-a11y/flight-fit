@@ -745,7 +745,7 @@
   if (!db.pins || typeof db.pins !== "object") db.pins = {};
   function keepCourse(c) {
     const old = db.courses[c.id] || {};
-    const { d, ...rest } = c;
+    const { d, mapped, ...rest } = c;
     db.courses[c.id] = Object.assign({}, old, rest, { map: old.map || null });
     return db.courses[c.id];
   }
@@ -994,7 +994,7 @@
     body += `<p class="fine">Course maps come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, built by volunteers. A course with no holes shown just hasn't been mapped yet.</p>`;
     $("#courseList2").innerHTML = body;
     const n = list.length;
-    $("#coursesSub").textContent = cs.ids ? `${n} course${n === 1 ? "" : "s"} near ${cs.label.replace(/^Near /, "")}.` : db.near ? `${n} course${n === 1 ? "" : "s"} within 25 miles.` : "Every mapped course near you, free.";
+    $("#coursesSub").textContent = cs.ids ? (/^Near /.test(cs.label) ? `${n} course${n === 1 ? "" : "s"} near ${cs.label.slice(5)}.` : `${n} course${n === 1 ? "" : "s"} found.`) : db.near ? `${n} course${n === 1 ? "" : "s"} within 25 miles.` : "Every mapped course near you, free.";
   }
   $("#courseList2").addEventListener("click", e => {
     const f = e.target.closest("[data-fav]");
@@ -1008,14 +1008,22 @@
     $("#cq").blur();
     cs.busy = true; cs.err = null; renderCourses();
     try {
-      const hits = await G.place(q);
-      if (!hits.length) throw new Error("nothing");
-      const top = hits[0];
-      const isCourse = top.type === "disc_golf_course";
-      const list = await G.nearby(top.ll, isCourse ? 3000 : 30000);
-      list.slice(0, 40).forEach(keepCourse);
-      cs.ids = list.slice(0, 40).map(c => c.id);
-      cs.label = isCourse ? "Search results" : "Near " + top.short;
+      // A course name already on this phone's list comes up at once, with no network.
+      const named = await G.byName(q), from = here();
+      if (named.length) {
+        if (from) named.sort((a, b) => G.dist(from, a.ll) - G.dist(from, b.ll));
+        named.slice(0, 40).forEach(keepCourse);
+        cs.ids = named.slice(0, 40).map(c => c.id); cs.label = "Courses named \u201c" + q + "\u201d";
+      } else {
+        const hits = await G.place(/^\d{5}$/.test(q) ? q + ", USA" : q);
+        if (!hits.length) throw new Error("nothing");
+        const top = hits[0];
+        const isCourse = top.type === "disc_golf_course";
+        const list = await G.nearby(top.ll, isCourse ? 3000 : 40000);
+        list.slice(0, 40).forEach(keepCourse);
+        cs.ids = list.slice(0, 40).map(c => c.id);
+        cs.label = isCourse ? "Search results" : "Near " + top.short;
+      }
       save();
     } catch (err) { cs.err = err.message === "nothing" ? `Couldn't find "${q}". Try a town name or a zip code.` : "Couldn't reach the course map. Check your signal and try again."; cs.ids = null; }
     cs.busy = false; renderCourses();

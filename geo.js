@@ -1,7 +1,8 @@
 /* Pine & Chain: location, course data from OpenStreetMap, and distance helpers. */
 (() => {
   "use strict";
-  const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  // Live map servers, tried in order. The built-in course list (data/courses) comes first, so these are a backup.
+  const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
   const R = 6371008.8;
   const rad = d => d * Math.PI / 180;
 
@@ -68,7 +69,7 @@
     let lastE;
     for (const url of OVERPASS) {
       try {
-        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
         const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
         clearTimeout(t);
         if (!res.ok) throw new Error("http " + res.status);
@@ -80,9 +81,52 @@
   const center = e => e.center ? [e.center.lat, e.center.lon] : e.lat != null ? [e.lat, e.lon] : null;
   const cleanName = t => (t.name || t["name:en"] || "").trim();
 
-  // Disc golf courses within radius meters of a point.
+  // ---------- Built-in course list ----------
+  // Built monthly from OpenStreetMap into 1 by 1 degree tiles, served with the app.
+  const tiles = new Map();
+  let tileIndex = null;
+  function index() {
+    if (!tileIndex) tileIndex = fetch("data/courses/index.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    return tileIndex;
+  }
+  function tile(key) {
+    if (!tiles.has(key)) tiles.set(key, fetch("data/courses/" + key + ".json").then(r => r.ok ? r.json() : []).catch(() => { tiles.delete(key); return null; }));
+    return tiles.get(key);
+  }
+  const keyOf = ll => Math.floor(ll[0]) + "_" + Math.floor(ll[1]);
+  const fromRec = r => ({
+    id: r.id, osm: [r.type, r.oid], name: r.name || "Unnamed course", ll: r.ll,
+    holes: parseInt(r.holes, 10) || (r.map ? r.map.length : null), par: parseInt(r.par, 10) || null,
+    web: r.web || "", access: r.access || "", fee: r.fee || "", lit: r.lit || "", operator: r.operator || "", note: r.note || "",
+    mapped: r.map ? r.map.length : 0
+  });
+  // Courses from the built-in list within radius meters. Returns null when the list can't be read.
+  async function local(ll, radius) {
+    const ix = await index(); if (!ix) return null;
+    const have = new Set(ix.tiles), dLat = radius / 110540, dLon = radius / (111320 * Math.cos(rad(ll[0])));
+    const keys = new Set();
+    for (const a of [ll[0] - dLat, ll[0], ll[0] + dLat]) for (const o of [ll[1] - dLon, ll[1], ll[1] + dLon]) keys.add(keyOf([a, o]));
+    const want = [...keys].filter(k => have.has(k));
+    const got = await Promise.all(want.map(tile));
+    if (got.some(g => g === null)) return null;
+    return got.flat().map(fromRec).map(c => ({ ...c, d: dist(ll, c.ll) })).filter(c => c.d <= radius).sort((a, b) => a.d - b.d);
+  }
+  // Course names in the tiles already loaded, for search by name.
+  async function byName(q) {
+    const t = q.toLowerCase(), out = [];
+    for (const p of tiles.values()) { const g = await p; if (g) g.forEach(r => { if ((r.name || "").toLowerCase().includes(t)) out.push(fromRec(r)); }); }
+    return out;
+  }
+
+  // Disc golf courses within radius meters of a point. Built-in list first, live map as a backup.
   async function nearby(ll, radius = 40000) {
-    const q = `[out:json][timeout:25];nwr["leisure"="disc_golf_course"](around:${radius},${ll[0]},${ll[1]});out tags center;`;
+    const mine = await local(ll, radius);
+    if (mine && mine.length) return mine;
+    try { return await live(ll, radius); }
+    catch (e) { if (mine) return mine; throw e; }
+  }
+  async function live(ll, radius) {
+    const q = `[out:json][timeout:25];(nwr["leisure"="disc_golf_course"](around:${radius},${ll[0]},${ll[1]});nwr["sport"="disc_golf"]["disc_golf"!~"."](around:${radius},${ll[0]},${ll[1]}););out tags center;`;
     const d = await overpass(q);
     return d.elements.map(e => {
       const t = e.tags || {};
@@ -97,6 +141,15 @@
 
   // Holes, tees and baskets mapped for one course.
   async function holes(course) {
+    const ix = course.ll && await index();
+    if (ix && ix.tiles.includes(keyOf(course.ll))) {
+      const g = await tile(keyOf(course.ll));
+      const r = g && g.find(x => x.id === course.id);
+      if (r) return { holes: (r.map || []).map(h => ({ ...h })), outline: r.outline || null, fetched: new Date().toISOString(), src: "built", unnumbered: r.unnumbered || 0 };
+    }
+    return liveHoles(course);
+  }
+  async function liveHoles(course) {
     const [type, id] = course.osm;
     const parts = `way(area.a)["disc_golf"="hole"];node(area.a)["disc_golf"~"^(tee|basket|pin|target)$"];`;
     const around = `way(around:900,${course.ll[0]},${course.ll[1]})["disc_golf"="hole"];node(around:900,${course.ll[0]},${course.ll[1]})["disc_golf"~"^(tee|basket|pin|target)$"];`;
@@ -172,5 +225,5 @@
       ${meDot}</svg>`;
   }
 
-  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, holeSVG };
+  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG };
 })();
