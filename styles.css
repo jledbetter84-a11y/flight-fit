@@ -700,3 +700,19 @@ body.locked { overflow: hidden; }
   .holesvg.draw *, .leaflet-container path.holeline, .spark.go .ln, .spark.go .pt, .spark.go .last, .mixbar.go i, .arc *, #strip .justdone { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1; }
   .arc-l { stroke-dashoffset: 0; }
 }
+
+/* Tee sign photos */
+.teesign:empty { display: none; }
+.teesign { margin-top: 16px; }
+.signadd { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--pine-ink) 36%, transparent); background: transparent; color: var(--pine-ink); font: 600 15px/1 var(--body); }
+.signadd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.signadd:active { background: color-mix(in srgb, var(--pine-ink) 10%, transparent); }
+.signthumb { position: relative; display: block; width: 100%; height: 168px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--pine-ink) 10%, transparent); }
+.signthumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; transition: transform .25s ease; }
+.signthumb:active img { transform: scale(1.03); }
+.signthumb span { position: absolute; left: 10px; bottom: 10px; padding: 6px 10px; border-radius: 999px; background: rgb(10 22 16 / .72); color: #fff; font: 600 13px/1 var(--body); }
+.signfull { margin: 14px 0 4px; max-height: 62vh; overflow: hidden; border-radius: 12px; background: var(--sunk); cursor: zoom-in; }
+.signfull img { display: block; width: 100%; max-height: 62vh; object-fit: contain; }
+.signfull.zoom { overflow: auto; cursor: zoom-out; -webkit-overflow-scrolling: touch; }
+.signfull.zoom img { width: 250%; max-width: none; max-height: none; object-fit: fill; }
+@media (prefers-reduced-motion: reduce) { .signthumb img { transition: none; } }

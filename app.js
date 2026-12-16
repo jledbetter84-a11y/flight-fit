@@ -957,7 +957,93 @@
     }
     $("#gps").innerHTML = main;
     $("#fixPins").textContent = g ? "Fix this hole's tee or basket" : "Map this hole's tee and basket";
+    renderTeeSign();
   }
+
+  // ---------- Tee sign photos ----------
+  // One photo per hole of a course layout, kept in IndexedDB on this phone (photos are too big for localStorage).
+  const signs = new Map(); // key -> object URL, or null when there is none
+  let signDb = null;
+  const signKey = (r, h) => lk(r.course, r.layout) + "#" + h;
+  function photoStore(mode) {
+    signDb = signDb || new Promise((ok, no) => {
+      const q = indexedDB.open("pinechain-photos", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("signs");
+      q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+    });
+    return signDb.then(d => d.transaction("signs", mode).objectStore("signs"));
+  }
+  const idb = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  async function loadSign(key) {
+    try { const b = await idb((await photoStore("readonly")).get(key)); signs.set(key, b ? URL.createObjectURL(b) : null); }
+    catch (e) { signs.set(key, null); }
+  }
+  async function shrink(file) {
+    // Phone photos run to 4 to 12 MB. The sign only needs to be readable, so keep the long edge at 1600 px.
+    let img;
+    try { img = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) { img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+    const w = img.width, h = img.height, k = Math.min(1, 1600 / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(ok => c.toBlob(b => ok(b || file), "image/jpeg", 0.82));
+  }
+  function renderTeeSign() {
+    const el = $("#teeSign"), r = active(); if (!el || !r) return;
+    const key = signKey(r, ui.hole);
+    if (!signs.has(key)) { el.dataset.key = key; loadSign(key).then(() => { if (el.dataset.key === key) renderTeeSign(); }); return; }
+    if (el.dataset.key === key && el.dataset.has === String(!!signs.get(key))) return;
+    el.dataset.key = key; el.dataset.has = String(!!signs.get(key));
+    const url = signs.get(key);
+    el.innerHTML = url
+      ? `<button type="button" class="signthumb" data-sign="view" aria-label="Open the tee sign for hole ${ui.hole + 1}"><img src="${url}" alt=""><span>Tee sign</span></button>`
+      : `<button type="button" class="signadd" data-sign="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap this hole's tee sign</button>`;
+  }
+  $("#teeSign").addEventListener("click", e => {
+    const b = e.target.closest("[data-sign]"); if (!b) return;
+    if (b.dataset.sign === "add") $("#signFile").click(); else openSignView();
+  });
+  $("#signFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0]; e.target.value = "";
+    const r = active(); if (!file || !r) return;
+    const key = signKey(r, ui.hole), h = ui.hole;
+    try {
+      const blob = await shrink(file);
+      await idb((await photoStore("readwrite")).put(blob, key));
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      const old = signs.get(key); if (old) URL.revokeObjectURL(old);
+      signs.set(key, URL.createObjectURL(blob));
+      renderTeeSign(); if (sheetKind === "sign") openSignView();
+      toast(`Tee sign saved for hole ${h + 1}.`); feel(1);
+    } catch (err) { toast("Couldn't save that photo. Try again."); }
+  });
+  function openSignView() {
+    const r = active(); if (!r) return;
+    const url = signs.get(signKey(r, ui.hole)); if (!url) return;
+    const html = `<h2>Hole ${ui.hole + 1} tee sign</h2>
+      <div class="signfull" data-signzoom><img src="${url}" alt="Tee sign for hole ${ui.hole + 1}"></div>
+      <p class="fine">Saved on this phone for ${esc(r.course)}${r.layout ? ", " + esc(r.layout) : ""}. Tap the photo to zoom in, and drag to look around.</p>
+      <div class="sheetbtns"><button type="button" class="btn" data-signact="retake">Retake</button><button type="button" class="btn danger" data-signact="remove">Remove</button></div>
+      <button type="button" class="btn ghost block" data-close>Done</button>`;
+    if (sheetKind === "sign") $("#sheetBody").innerHTML = html; else openSheet("sign", html);
+  }
+  $("#sheet").addEventListener("click", async e => {
+    const z = e.target.closest("[data-signzoom]");
+    if (z) {
+      const img = z.querySelector("img"), box = z.getBoundingClientRect();
+      const fx = (e.clientX - box.left) / box.width, fy = (e.clientY - box.top) / box.height;
+      z.classList.toggle("zoom");
+      if (z.classList.contains("zoom")) { z.scrollLeft = fx * img.offsetWidth - box.width / 2; z.scrollTop = fy * img.offsetHeight - box.height / 2; }
+      return;
+    }
+    const b = e.target.closest("[data-signact]"); if (!b) return;
+    const r = active(); if (!r) return;
+    if (b.dataset.signact === "retake") { $("#signFile").click(); return; }
+    const key = signKey(r, ui.hole);
+    try { await idb((await photoStore("readwrite")).delete(key)); } catch (err) {}
+    const old = signs.get(key); if (old) URL.revokeObjectURL(old);
+    signs.set(key, null); closeSheet(); renderTeeSign(); toast(`Tee sign removed from hole ${ui.hole + 1}.`);
+  });
   $("#gps").addEventListener("click", e => {
     const b = e.target.closest("[data-g]"); if (!b) return;
     const k = b.dataset.g, r = active();
@@ -985,7 +1071,7 @@
   function openSheet(kind, html) {
     sheetKind = kind;
     const s = $("#sheet");
-    s.innerHTML = `<div class="sheetcard" role="dialog" aria-modal="true" aria-label="${kind === "pins" ? "Tee and basket" : kind === "install" ? "Add to Home Screen" : "Share"}"><div class="grab" aria-hidden="true"></div><div id="sheetBody">${html}</div></div>`;
+    s.innerHTML = `<div class="sheetcard" role="dialog" aria-modal="true" aria-label="${kind === "pins" ? "Tee and basket" : kind === "sign" ? "Tee sign" : kind === "install" ? "Add to Home Screen" : "Share"}"><div class="grab" aria-hidden="true"></div><div id="sheetBody">${html}</div></div>`;
     s.hidden = false; document.body.classList.add("locked");
     requestAnimationFrame(() => s.classList.add("on"));
   }
