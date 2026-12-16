@@ -1,24 +1,25 @@
-# Flight Fit
+# Pine & Chain
 
-Flight numbers printed on disc golf discs assume a fast, pro-level arm. Flight Fit takes how far you throw and shows how each disc will actually fly for you:
+A free disc golf scorecard for your phone. No ads, no account, no limit on round history.
 
-- A bird's-eye view of each disc's predicted flight at your arm speed
-- Printed flight numbers next to "for your arm" numbers
-- A recommended seven-disc starting bag
-- A gap finder: missing distances, missing turnover or overstable discs, duplicates, discs too fast for your arm
-- A searchable library of 66 popular discs
+- **Play:** score a round hole by hole. Players stay in the order you set. Pars are saved per course and layout.
+- **Rounds:** every finished round, with simple stats per player and a course filter.
+- **UDisc import:** in the UDisc app tap You, the menu, Rounds, the menu again, then Export to CSV. Import that file under Rounds.
+- **Export and backup:** a CSV in the same shape as UDisc's export, plus a JSON backup you can restore on another phone.
+- **Bag:** the Flight Fit tool. Set your distance and see how each disc flies for your arm.
 
-It's a single static page (`index.html`) with no build step, no server and no user data. Your bag is saved in your own browser.
+Data is stored in the browser on each device (localStorage). Nothing is sent anywhere.
 
-## Run locally
+## Run it
 
-Open `index.html` in a browser.
+Plain static files with no build step. Serve the folder with any static host. It installs to the home screen and works offline once loaded over https.
 
-## Deploy (free)
-
-Cloudflare Pages: connect this repository, leave the build command empty, set the output directory to `/`.
+```
+python3 -m http.server 8000
+```
 
 ## Notes
 
-- Flights and distances are estimates from a simple arm-speed model. Use them for comparing discs, not exact predictions.
-- Flight numbers are manufacturers' published ratings. Verify them against manufacturer sites before a public launch.
+- Disc flight numbers are the makers' published ratings. Check them against the makers' sites before a public launch.
+- Fonts (Barlow, Barlow Condensed, IBM Plex Mono) are self-hosted under the SIL Open Font License.
+- Next up: courses from OpenStreetMap, GPS distance to the basket, throw measuring.

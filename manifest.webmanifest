@@ -1,0 +1,16 @@
+{
+  "name": "Pine & Chain",
+  "short_name": "Pine & Chain",
+  "description": "A free disc golf scorecard with unlimited history and a bag tool.",
+  "start_url": "./#play",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3efe6",
+  "theme_color": "#1c3a2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
