@@ -219,7 +219,7 @@
     let meDot = "";
     if (me && dist(me, h.basket) < 600) { const [mx, my] = toS(proj(me)); meDot = `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" class="me-halo"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" class="me"/>`; }
     return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg" role="img" aria-label="Hole map from tee to basket">
-      <path d="${d}" class="fw"/><path d="${d}" class="fwline"/>
+      <path d="${d}" class="fw" pathLength="1"/><path d="${d}" class="fwline"/>
       <rect x="${(tx - 9).toFixed(1)}" y="${(ty - 5).toFixed(1)}" width="18" height="10" rx="2" class="teepad"/>
       <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="16" class="ring"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" class="pin"/>
       ${meDot}</svg>`;

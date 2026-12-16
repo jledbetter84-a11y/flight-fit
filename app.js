@@ -63,12 +63,46 @@
 
   // ---------- Toast ----------
   let tt = 0;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A tap you can feel. Android uses vibrate; iPhone Safari gives a light tick when a switch is toggled.
+  let hapLab = null;
+  function feel(n = 1) {
+    try {
+      if (navigator.vibrate) { navigator.vibrate(n > 1 ? [12, 50, 12] : 8); return; }
+      if (!hapLab) {
+        hapLab = document.createElement("label"); hapLab.className = "hap"; hapLab.setAttribute("aria-hidden", "true");
+        const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1;
+        hapLab.appendChild(i); document.body.appendChild(hapLab);
+      }
+      hapLab.click();
+    } catch (e) {}
+  }
+  function countUp(el, end, fmt, delay = 0, dur = 650) {
+    if (calm() || !isFinite(end) || !end) return;
+    const t0 = performance.now() + delay;
+    el.setAttribute("aria-label", fmt(end));
+    const tick = now => { if (now < t0) { requestAnimationFrame(tick); return; } const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(end * e); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 3200); }
 
   // ---------- Routing ----------
   const views = ["play", "courses", "course", "rounds", "round", "bag"];
   const tabOf = { round: "rounds", course: "courses" };
+  let routed = false, swipeBack = false;
+  window.addEventListener("popstate", e => { swipeBack = !!e.hasUAVisualTransition; });
   function route() {
+    const go = () => routeNow();
+    const next = (location.hash || "#play").slice(1).split("/")[0];
+    const same = (views.includes(next) ? next : "play") === document.body.dataset.view;
+    const skip = swipeBack; swipeBack = false;
+    if (routed && !same && !skip && document.startViewTransition && !calm()) {
+      try { const t = document.startViewTransition(go); [t.ready, t.finished, t.updateCallbackDone].forEach(q => q && q.catch(() => {})); } catch (e) { go(); }
+    }
+    else go();
+    routed = true;
+  }
+  function routeNow() {
     const h = (location.hash || "#play").slice(1);
     const [name, arg] = h.split("/");
     const v = views.includes(name) ? name : "play";
@@ -243,7 +277,29 @@
     $("#prevHole").disabled = h === 0;
     $("#liveCard").innerHTML = cardTable(r, h);
     if (ui.pop) { const sv = $(`#scores [data-set="${ui.pop}"]`); if (sv) sv.classList.add("pop"); ui.pop = null; }
+    if (ui.doneHole != null) { const b = $(`#strip [data-hole="${ui.doneHole}"]`); if (b && !calm()) b.classList.add("justdone"); ui.doneHole = null; }
     renderSign();
+  }
+  // A word that lifts off the score for a birdie or better. Waits a beat so a run of quick taps shows only where it lands.
+  let flyT;
+  function flyLater(pid, val, kind) {
+    clearTimeout(flyT);
+    if (!kind || calm()) return;
+    flyT = setTimeout(() => {
+      const r = active(); if (!r || r.scores[pid][ui.hole] !== val) return;
+      const sv = $(`#scores [data-set="${pid}"]`); if (sv) flyout(sv, kind);
+    }, 450);
+  }
+  function flyout(sv, kind) {
+    const word = { birdie: "Birdie", eagle: "Eagle", albatross: "Albatross" }[kind]; if (!word) return;
+    document.querySelectorAll(".fly").forEach(n => n.remove());
+    const box = sv.getBoundingClientRect();
+    const f = document.createElement("div");
+    f.className = "fly k-" + kind; f.setAttribute("aria-hidden", "true");
+    f.style.left = (box.left + box.width / 2) + "px"; f.style.top = box.top + "px";
+    f.innerHTML = `<span class="fly-w">${word}</span>`;
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1200);
   }
   let aceT;
   function showAce(name, hole) {
@@ -253,10 +309,12 @@
     else if (art.firstChild) { const c = art.firstChild.cloneNode(true); art.replaceChildren(c); }
     $("#aceWho").textContent = `${name} on hole ${hole}`;
     a.hidden = false; requestAnimationFrame(() => a.classList.add("on"));
-    if (navigator.vibrate) navigator.vibrate([20, 60, 20, 60, 40]);
+    if (navigator.vibrate) navigator.vibrate([20, 60, 20, 60, 40]); else feel(2);
     clearTimeout(aceT); aceT = setTimeout(hideAce, 2600);
   }
   function hideAce() { const a = $("#ace"); a.classList.remove("on"); setTimeout(() => { if (!a.classList.contains("on")) a.hidden = true; }, 260); }
+  // iPhone Safari only shows :active press states when the page listens for touches.
+  document.addEventListener("touchstart", () => {}, { passive: true });
   $("#ace").addEventListener("click", () => { clearTimeout(aceT); hideAce(); });
   function statChips(r, id, h) {
     const st = ((r.stats || {})[id] || [])[h] || { fw: null, c1: null, ob: 0 };
@@ -280,14 +338,26 @@
       if (k === "ob") st.ob = (st.ob || 0) + 1; else if (k === "obx") st.ob = Math.max(0, (st.ob || 0) - 1); else st[k] = st[k] === true ? false : true;
       save(); renderPlay(); return;
     }
-    if (b.dataset.set) { const cur = r.scores[b.dataset.set][ui.hole]; ui.pop = b.dataset.set; setScore(b.dataset.set, cur == null ? par : cur); return; }
+    if (b.dataset.set) {
+      const id = b.dataset.set, cur = r.scores[id][ui.hole];
+      const wasDone = r.players.every(x => r.scores[x][ui.hole] != null);
+      ui.pop = id; r.scores[id][ui.hole] = cur == null ? par : cur;
+      if (!wasDone && r.players.every(x => r.scores[x][ui.hole] != null)) ui.doneHole = ui.hole;
+      save(); renderPlay(); if (cur == null) feel(); return;
+    }
     const pid = b.dataset.p, d = +b.dataset.d;
     const cur = r.scores[pid][ui.hole];
     const next = Math.max(1, (cur == null ? par : cur) + d);
+    const wasDone = r.players.every(id => r.scores[id][ui.hole] != null);
+    const val = Math.max(1, Math.min(15, next));
+    const under = v => v == null || v === 1 ? null : v - par <= -3 ? "albatross" : v - par === -2 ? "eagle" : v - par === -1 ? "birdie" : null;
+    const kind = under(val) !== under(cur) ? under(val) : null;
     ui.pop = pid;
-    setScore(pid, next);
-    if (next === 1 && cur !== 1 && par > 1) showAce(pname(pid), ui.hole + 1);
-    else if (navigator.vibrate) navigator.vibrate(8);
+    r.scores[pid][ui.hole] = val;
+    if (!wasDone && r.players.every(id => r.scores[id][ui.hole] != null)) ui.doneHole = ui.hole;
+    save(); renderPlay();
+    if (val === 1 && cur !== 1 && par > 1) { clearTimeout(flyT); showAce(pname(pid), ui.hole + 1); }
+    else { flyLater(pid, val, kind); feel(kind ? 2 : 1); }
   });
   $("#strip").addEventListener("click", e => { const b = e.target.closest("[data-hole]"); if (b) { ui.hole = +b.dataset.hole; renderPlay(); } });
   $("#parUp").addEventListener("click", () => changePar(1));
@@ -463,8 +533,8 @@
         <svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score against par over your last ${vals.length} full rounds. Most recent ${fmtPar(lastV)}.">
           <line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="zero"/>
           <text x="${W - 2}" y="${(Y(0) - 5).toFixed(1)}" class="zl" text-anchor="end">Par</text>
-          <path d="${d}" class="ln"/>
-          ${vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === vals.length - 1 ? 5 : 2.6}" class="${i === vals.length - 1 ? "last" : "pt"}"/>`).join("")}
+          <path d="${d}" class="ln" pathLength="1"/>
+          ${vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === vals.length - 1 ? 5 : 2.6}" class="${i === vals.length - 1 ? "last" : "pt"}" style="--t:${(i / (vals.length - 1)).toFixed(3)}"/>`).join("")}
         </svg>
         <p class="ins-f">Your last ${vals.length} full rounds, best scores at the top. Most recent: ${fmtPar(lastV)}.</p>
       </section>`;
@@ -486,13 +556,19 @@
       html += `<section class="ins">
         <div class="ins-h"><h2 class="sect">Tracked stats</h2><span class="ins-v">${tr.length} round${tr.length === 1 ? "" : "s"}</span></div>
         <div class="trio">
-          <div><b>${fwN ? Math.round(fw / fwN * 100) + "%" : "–"}</b><span>Fairways hit</span></div>
-          <div><b>${c1N ? Math.round(c1 / c1N * 100) + "%" : "–"}</b><span>Circle 1 in reg</span></div>
-          <div><b>${(ob / tr.length).toFixed(1)}</b><span>OB a round</span></div>
+          <div><b data-pct="${fwN ? Math.round(fw / fwN * 100) : ""}">${fwN ? Math.round(fw / fwN * 100) + "%" : "–"}</b><span>Fairways hit</span></div>
+          <div><b data-pct="${c1N ? Math.round(c1 / c1N * 100) : ""}">${c1N ? Math.round(c1 / c1N * 100) + "%" : "–"}</b><span>Circle 1 in reg</span></div>
+          <div><b data-dec="${(ob / tr.length).toFixed(1)}">${(ob / tr.length).toFixed(1)}</b><span>OB a round</span></div>
         </div>
       </section>`;
     }
     el.innerHTML = html;
+    const rkey = [me, ui.filterCourse, list.length, list.map(r => r.id).join()].join("|");
+    const fresh = rkey !== ui.roundsKey; ui.roundsKey = rkey;
+    if (!fresh) return;
+    el.querySelectorAll(".spark, .mixbar").forEach(x => x.classList.add("go"));
+    el.querySelectorAll("[data-pct]").forEach((b, i) => { if (b.dataset.pct !== "") countUp(b, +b.dataset.pct, v => Math.round(v) + "%", 250 + i * 90); });
+    el.querySelectorAll("[data-dec]").forEach(b => countUp(b, +b.dataset.dec, v => v.toFixed(1), 430));
   }
   $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-fp]"); if (b) { ui.filterPlayer = b.dataset.fp; renderRounds(); } });
   $("#filters").addEventListener("change", e => { if (e.target.id === "fc") { ui.filterCourse = e.target.value; renderRounds(); } });
@@ -856,6 +932,11 @@
     const drawn = !!(g && g.tee && g.basket);
     $("#holeMap").hidden = !drawn;
     $("#holeMap").innerHTML = drawn ? G.holeSVG(g, me, 340, 190) : "";
+    const key = r.id + ":" + ui.hole;
+    if (drawn && ui.drawn !== key) { ui.drawn = key; ui.drawT = performance.now(); }
+    // GPS updates redraw the map, so pick the drawing up where it was rather than restarting or dropping it.
+    const since = performance.now() - (ui.drawT || 0), sv = $("#holeMap svg");
+    if (drawn && sv && since < 1400 && !calm()) { sv.classList.add("draw"); sv.style.setProperty("--dt", (-since).toFixed(0) + "ms"); }
     let main = "";
     if (live.measure) {
       const d = me ? G.dist(live.measure.from, me) : null;
@@ -984,7 +1065,20 @@
         <p class="facts">${near.err ? nearErr() : "Pine & Chain checks your location once to list the disc golf courses near you. You can also type a course below."}</p>
         <div class="acts"><button type="button" class="btn accent" data-near>Find courses near me</button></div>`;
     }
-    el.innerHTML = `<div class="band-in">${html}</div>`;
+    // The throw arc is built once and kept, so a re-render never cuts it off mid-flight.
+    let bi = el.querySelector(".band-in");
+    if (!bi) { el.innerHTML = `<div class="band-in"></div>`; bi = el.firstChild; }
+    bi.innerHTML = html;
+    let arcEl = el.querySelector(".arc");
+    if (!arcEl && !near.busy) {
+      el.insertAdjacentHTML("beforeend", `<div class="arc${calm() ? " still" : ""}" aria-hidden="true">
+        <svg viewBox="0 0 300 130"><path class="arc-l" pathLength="1" d="M8 122 C 80 8, 196 -6, 254 74"/>
+        <g class="arc-b"><path d="M246 78 h16 M254 70 v46 M244 92 h20 l-3 9 h-14 z M248 116 h12"/><path class="arc-c" d="M247 79 l3 13 M254 79 v13 M261 79 l-3 13"/></g></svg>
+        <i class="arc-d"></i></div>`);
+      arcEl = el.querySelector(".arc");
+      const a = arcEl; setTimeout(() => a.classList.add("still"), 2400);
+    }
+    if (arcEl) arcEl.hidden = !!near.busy;
   }
   $("#nearHero").addEventListener("click", e => {
     if (e.target.closest("[data-near]")) { findNear(); return; }
@@ -1129,8 +1223,9 @@
     const pts = [], opts = [];
     const m = c.map;
     if (m && m.outline && m.outline.length > 2) { L.polygon(m.outline, { color: "#24493a", weight: 2, fillColor: "#24493a", fillOpacity: .08, interactive: false }).addTo(cmap); opts.push(...m.outline); }
+    let li = 0;
     if (m) m.holes.forEach(h => {
-      if (h.path) { L.polyline(h.path, { color: "#d6521c", weight: 4, opacity: .9, lineCap: "round" }).addTo(cmap); pts.push(...h.path); }
+      if (h.path) { const pl = L.polyline(h.path, { color: "#d6521c", weight: 4, opacity: .9, lineCap: "round", className: "holeline" }).addTo(cmap); pts.push(...h.path); const pe = pl.getElement && pl.getElement(); if (pe) { pe.setAttribute("pathLength", "1"); pe.style.setProperty("--i", li++); } }
       if (h.tee) L.marker(h.tee, { icon: L.divIcon({ className: "mk-tee", html: "", iconSize: [14, 8] }), interactive: false }).addTo(cmap);
       if (h.basket) L.marker(h.basket, { icon: L.divIcon({ className: "mk-basket", html: `<span>${h.n}</span>`, iconSize: [26, 26] }), title: "Hole " + h.n }).addTo(cmap);
     });
