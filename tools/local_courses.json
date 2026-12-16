@@ -1,22 +1,132 @@
 {
   "_about": "Courses the free map is missing, kept by hand. Sources: Legacy Parks Outdoor Knoxville guide and CityView magazine (Dec 2026). Each is placed at the park found on OpenStreetMap by tools/local_courses.py.",
-  "box": [35.4, -84.8, 36.45, -83.4],
+  "box": [
+    35.4,
+    -84.8,
+    36.45,
+    -83.4
+  ],
   "courses": [
-    {"name": "Victor Ashe Park", "find": ["Victor Ashe Park"], "holes": 18},
-    {"name": "Tommy Schumpert Park", "find": ["Tommy Schumpert Park"], "holes": 18},
-    {"name": "Morningside Park", "find": ["Morningside Park"], "holes": 18},
-    {"name": "Admiral Farragut Park", "find": ["Admiral Farragut Park"], "holes": 9},
-    {"name": "Plumb Creek Park", "find": ["Plumb Creek Park"], "holes": 9},
-    {"name": "Carl Yearwood Park", "find": ["Carl Yearwood Park"], "holes": 9},
-    {"name": "Inskip Park junior course", "find": ["Inskip Park"], "holes": 9},
-    {"name": "Powell Station Park", "find": ["Powell Station Park"], "holes": 9},
-    {"name": "Sarah Moore Greene course", "find": ["Sarah Moore Greene Magnet Academy", "Sarah Moore Greene Magnet Technology Academy", "Sarah Moore Greene"], "holes": 9},
-    {"name": "Johnson University course", "find": ["Johnson University"], "holes": 18},
-    {"name": "Norris disc golf course", "find": ["Norris Dam State Park", "Norris Watershed", "Norris"], "holes": 9, "prefer": "park"},
-    {"name": "The Mounds at Groves Park", "find": ["Groves Park", "Grove Park"], "holes": 18},
-    {"name": "The Claytons", "find": ["The Claytons", "Claytons Disc Golf"], "holes": 18},
-    {"name": "Mills Park", "find": ["Mills Park"], "holes": 9},
-    {"name": "Loudon Municipal Park", "find": ["Loudon Municipal Park"], "holes": 18},
-    {"name": "Roane County Park", "find": ["Roane County Park"], "holes": 18}
+    {
+      "name": "Victor Ashe Park",
+      "find": [
+        "Victor Ashe Park"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "Tommy Schumpert Park",
+      "find": [
+        "Tommy Schumpert Park"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "Morningside Park",
+      "find": [
+        "Morningside Park"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "Admiral Farragut Park",
+      "find": [
+        "Admiral Farragut Park",
+        "Admiral Farragut"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Plumb Creek Park",
+      "find": [
+        "Plumb Creek Park",
+        "Plumb Creek"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Carl Yearwood Park",
+      "find": [
+        "Carl Yearwood Park"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Inskip Park junior course",
+      "find": [
+        "Inskip Park"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Powell Station Park",
+      "find": [
+        "Powell Station Park"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Sarah Moore Greene course",
+      "find": [
+        "Sarah Moore Greene Magnet Academy",
+        "Sarah Moore Greene Magnet Technology Academy",
+        "Sarah Moore Greene"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Johnson University course",
+      "find": [
+        "Johnson University"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "Norris disc golf course",
+      "find": [
+        "Norris Dam State Park",
+        "Norris Watershed",
+        "Norris"
+      ],
+      "holes": 9,
+      "prefer": "park"
+    },
+    {
+      "name": "The Mounds at Groves Park",
+      "find": [
+        "Groves Park",
+        "Grove Park"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "The Claytons",
+      "find": [
+        "The Claytons",
+        "Claytons Disc Golf"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "Mills Park",
+      "find": [
+        "Mills Park"
+      ],
+      "holes": 9
+    },
+    {
+      "name": "Loudon Municipal Park",
+      "find": [
+        "Loudon Municipal Park"
+      ],
+      "holes": 18
+    },
+    {
+      "name": "Roane County Park",
+      "find": [
+        "Roane County Park"
+      ],
+      "holes": 18
+    }
   ]
 }

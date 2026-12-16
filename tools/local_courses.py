@@ -25,7 +25,39 @@ def dist(a, b):
     x = (b[1] - a[1]) * p * math.cos((a[0] + b[0]) * p / 2); y = (b[0] - a[0]) * p
     return 6371000 * math.hypot(x, y)
 
+OK_KIND = {("leisure", "park"), ("leisure", "recreation_ground"), ("leisure", "nature_reserve"),
+           ("leisure", "pitch"), ("leisure", "disc_golf_course"), ("amenity", "school"),
+           ("amenity", "university"), ("amenity", "college"), ("boundary", "protected_area")}
+
+def nominatim(name, box):
+    """Second try through Nominatim's search, which matches names loosely. Only parks,
+    schools and courses inside the box count, so a shop or street of the same name is skipped."""
+    s, w, n, e = box
+    q = urllib.parse.urlencode({"q": name + ", Tennessee", "format": "jsonv2", "limit": 8,
+                                "viewbox": f"{w},{n},{e},{s}", "bounded": 1})
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request("https://nominatim.openstreetmap.org/search?" + q, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                rows = json.load(r)
+            break
+        except Exception as ex:
+            print("  retry:", ex); time.sleep(3 * (attempt + 1))
+    else:
+        return None
+    for r in rows:
+        if (r.get("category"), r.get("type")) in OK_KIND:
+            t = {"node": "node", "way": "way", "relation": "relation"}.get(r.get("osm_type"), "node")
+            return [round(float(r["lat"]), 5), round(float(r["lon"]), 5)], t, int(r["osm_id"])
+    return None
+
 def place(name, box):
+    hit = overpass(name, box)
+    if hit: return hit
+    time.sleep(1.1)
+    return nominatim(name, box)
+
+def overpass(name, box):
     bb = "%s,%s,%s,%s" % tuple(box)
     nm = name.replace('"', '\\"')
     els = ask(f'[out:json][timeout:50];nwr["name"="{nm}"]({bb});out center tags;')
