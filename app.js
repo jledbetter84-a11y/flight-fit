@@ -10,6 +10,18 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("Couldn't save. Your phone may be out of space."); } };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+  // In-page confirm, since some browsers and frames block the built-in one.
+  function ask(msg, yes, danger) {
+    return new Promise(done => {
+      const box = document.createElement("div"); box.className = "ask";
+      box.innerHTML = `<div class="askcard" role="alertdialog" aria-modal="true" aria-labelledby="askmsg"><p id="askmsg"></p><div class="askrow"><button type="button" class="btn" data-a="0">Cancel</button><button type="button" class="btn ${danger ? "danger" : "primary"}" data-a="1"></button></div></div>`;
+      box.querySelector("#askmsg").textContent = msg; box.querySelector('[data-a="1"]').textContent = yes;
+      const end = v => { box.remove(); document.removeEventListener("keydown", key); done(v); };
+      const key = e => { if (e.key === "Escape") end(false); };
+      box.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) end(b.dataset.a === "1"); else if (e.target === box) end(false); });
+      document.addEventListener("keydown", key); document.body.appendChild(box); box.querySelector('[data-a="1"]').focus();
+    });
+  }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -220,18 +232,18 @@
     if (ui.hole < r.pars.length - 1) { ui.hole++; renderPlay(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     finishRound();
   });
-  function finishRound() {
+  async function finishRound() {
     const r = active(); if (!r) return;
     const blanks = r.pars.length - Math.min(...r.players.map(id => played(r, id).length));
-    if (blanks > 0 && !confirm(`${blanks} hole${blanks === 1 ? " has" : "s have"} no score yet. Finish anyway?`)) return;
+    if (blanks > 0 && !(await ask(`${blanks} hole${blanks === 1 ? " has" : "s have"} no score yet. Finish anyway?`, "Finish round"))) return;
     r.end = new Date().toISOString();
     db.layouts[lk(r.course, r.layout)] = { course: r.course, layout: r.layout, pars: r.pars.slice(), used: r.end };
     db.active = null; save();
     ui.summary = r.id; ui.hole = 0; renderPlay(); renderBar();
   }
-  $("#discardRound").addEventListener("click", () => {
+  $("#discardRound").addEventListener("click", async () => {
     const r = active(); if (!r) return;
-    if (!confirm("Discard this round? Its scores will be deleted.")) return;
+    if (!(await ask("Discard this round? Its scores will be deleted.", "Discard", true))) return;
     db.rounds = db.rounds.filter(x => x.id !== r.id); db.active = null; save(); renderPlay(); toast("Round discarded.");
   });
 
@@ -335,7 +347,7 @@
         <button type="button" class="link danger" id="delRound">Delete round</button>
         <button type="button" class="btn primary" id="againRound">Play this layout again</button>
       </div>`;
-    $("#delRound").onclick = () => { if (!confirm("Delete this round for good?")) return; db.rounds = db.rounds.filter(x => x.id !== r.id); save(); location.hash = "#rounds"; toast("Round deleted."); };
+    $("#delRound").onclick = async () => { if (!(await ask("Delete this round for good?", "Delete", true))) return; db.rounds = db.rounds.filter(x => x.id !== r.id); save(); location.hash = "#rounds"; toast("Round deleted."); };
     $("#againRound").onclick = () => {
       if (active()) { toast("Finish or discard the round in progress first."); location.hash = "#play"; return; }
       location.hash = "#play"; startRound({ course: r.course, layout: r.layout, holes: r.pars.length, players: r.players.slice() });
@@ -349,6 +361,7 @@
     if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
       try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
+    if (window.self !== window.top) { toast("Saving files works once the app is installed on your phone."); return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -378,7 +391,7 @@
     try {
       const data = JSON.parse(await f.text());
       if (data.app !== "pine-and-chain" || !data.db || !Array.isArray(data.db.rounds)) throw new Error("not ours");
-      if (!confirm(`Replace what's on this phone with the backup from ${dateStr(data.saved)}? It has ${data.db.rounds.length} rounds.`)) return;
+      if (!(await ask(`Replace what's on this phone with the backup from ${dateStr(data.saved)}? It has ${data.db.rounds.length} rounds.`, "Replace", true))) return;
       db = Object.assign(blank(), data.db); save();
       if (data.bag) localStorage.setItem("flightfit.v1", JSON.stringify(data.bag));
       toast("Backup restored."); renderRounds();

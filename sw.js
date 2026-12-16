@@ -1,5 +1,5 @@
 // Pine & Chain offline cache. Bump VERSION when files change.
-const VERSION = "pc-v1";
+const VERSION = "pc-v2";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "flight.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
   "fonts/barlow-400.woff2", "fonts/barlow-500.woff2", "fonts/barlow-600.woff2", "fonts/barlowcond-600.woff2", "fonts/barlowcond-700.woff2", "fonts/barlowcond-800.woff2", "fonts/plexmono-500.woff2", "fonts/plexmono-600.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
