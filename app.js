@@ -1324,7 +1324,16 @@
   }
 
   // ---------- Offline ----------
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    // A home-screen app on iPhone resumes instead of reloading, so look for a new version each time it comes back,
+    // and switch to it straight away. Rounds are saved as you go, so nothing is lost.
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+    let swapped = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !swapped) { swapped = true; location.reload(); } });
+  }
 
   initSetup();
   route();
