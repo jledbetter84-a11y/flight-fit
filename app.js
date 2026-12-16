@@ -104,6 +104,11 @@
   }
   function routeNow() {
     const h = (location.hash || "#play").slice(1);
+    if (h.startsWith("layout=")) {
+      history.replaceState(null, "", location.pathname + "#courses");
+      takeLayout(h.slice(7)).then(id => { if (id) location.hash = "#course/" + encodeURIComponent(id); });
+      return routeNow();
+    }
     const [name, arg] = h.split("/");
     const v = views.includes(name) ? name : "play";
     views.forEach(x => { $("#view-" + x).hidden = x !== v; });
@@ -876,6 +881,7 @@
   const roundsAt = c => finished().filter(r => r.courseId === c.id || r.course.toLowerCase() === c.name.toLowerCase());
 
   // One hole of a round: the mapped hole plus any fixes made on this phone.
+  const pathLen = p => p.slice(1).reduce((a, q, i) => a + G.dist(p[i], q), 0);
   function holeGeo(r, h) {
     const c = r.courseId && db.courses[r.courseId];
     const base = c && c.map ? c.map.holes.find(x => x.n === h + 1) : null;
@@ -886,7 +892,7 @@
       if (fix.tee) g.tee = fix.tee;
       if (fix.basket) g.basket = fix.basket;
       g.fixed = true;
-      if (g.tee && g.basket) { g.path = [g.tee, g.basket]; g.len = G.dist(g.tee, g.basket); }
+      if (g.tee && g.basket) { g.path = [g.tee, ...(fix.bends || []), g.basket]; g.len = pathLen(g.path); }
     }
     return g;
   }
@@ -931,7 +937,11 @@
     $("#lenBox").innerHTML = g && g.len ? `<span class="k">Length</span><span class="lv">${G.short(g.len)}<small>${u}</small></span>` : "";
     const drawn = !!(g && g.tee && g.basket);
     $("#holeMap").hidden = !drawn;
-    $("#holeMap").innerHTML = drawn ? G.holeSVG(g, me, 340, 190) : "";
+    const hm = $("#holeMap"), oldImg = hm.querySelector("image.sat");
+    hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 230, db.settings.sat !== false) : "";
+    // Keep the photo that's already on screen when only your dot moved, so it doesn't blink on every GPS update.
+    const newImg = hm.querySelector("image.sat");
+    if (oldImg && newImg && oldImg.getAttribute("href") === newImg.getAttribute("href")) { oldImg.setAttribute("transform", newImg.getAttribute("transform")); newImg.replaceWith(oldImg); }
     const key = r.id + ":" + ui.hole;
     if (drawn && ui.drawn !== key) { ui.drawn = key; ui.drawT = performance.now(); }
     // GPS updates redraw the map, so pick the drawing up where it was rather than restarting or dropping it.
@@ -1108,7 +1118,7 @@
         <button type="button" class="btn primary" data-pin="basket" ${f ? "" : "disabled"}>Set basket here</button>
       </div>
       ${g && g.fixed ? `<button type="button" class="link danger" data-pin="clear">Undo my changes on this hole</button>` : ""}
-      ${c ? `<p class="fine">Want to fix it for everyone? The course map comes from <a href="https://www.openstreetmap.org/${c.osm[0]}/${c.osm[1]}" target="_blank" rel="noopener">OpenStreetMap</a>, which anyone can edit.</p>` : ""}
+      ${c && c.osm ? `<p class="fine">Want to fix it for everyone? The course map comes from <a href="https://www.openstreetmap.org/${c.osm[0]}/${c.osm[1]}" target="_blank" rel="noopener">OpenStreetMap</a>, which anyone can edit.</p>` : ""}
       <button type="button" class="btn ghost block" data-close>Done</button>`;
     if (sheetKind === "pins") $("#sheetBody").innerHTML = html; else openSheet("pins", html);
   }
@@ -1271,12 +1281,12 @@
           </div>
         </div>
       </div>
-      <div class="cmapwrap"><div id="cmap" class="cmap" role="img" aria-label="Map of ${esc(c.name)}"></div></div>
+      <div class="cmapwrap"><div id="cmap" class="cmap" role="img" aria-label="Map of ${esc(c.name)}"></div><div class="basesw" role="group" aria-label="Map style"><button type="button" data-base="sat" aria-pressed="true">Photo</button><button type="button" data-base="map" aria-pressed="false">Map</button></div></div>
       <div class="col">
         <div id="cHoles"></div>
         ${info.length || c.web ? `<p class="cinfo">${info.map(esc).join(". ")}${info.length ? "." : ""} ${c.web ? `<a href="${esc(/^https?:/.test(c.web) ? c.web : "https://" + c.web)}" target="_blank" rel="noopener">Course website</a>` : ""}</p>` : ""}
         ${rs.length ? `<h2 class="sect">Your rounds here</h2><ul class="rounds">${rs.slice(0, 8).map(r => roundRow(r, me)).join("")}</ul>` : ""}
-        <p class="fine">Something wrong on the map? It comes from <a href="https://www.openstreetmap.org/${c.osm[0]}/${c.osm[1]}" target="_blank" rel="noopener">OpenStreetMap</a>, which anyone can fix. During a round you can also set a tee or basket yourself, and it stays on your phone.</p>
+        <p class="fine">Something wrong on the map? It comes from <a href="https://www.openstreetmap.org/${c.osm ? c.osm[0] + "/" + c.osm[1] : ""}" target="_blank" rel="noopener">OpenStreetMap</a>, which anyone can fix. Tees and baskets you lay out yourself stay on your phone.</p>
       </div>`;
     $("#cPlay").onclick = () => {
       if (active()) { toast("Finish or discard the round in progress first."); location.hash = "#play"; return; }
@@ -1291,36 +1301,199 @@
         .catch(() => { if (!c.map) $("#cHoles").innerHTML = `<p class="none">Couldn't load the holes. Check your signal, then open this course again.</p>`; });
     }
   }
+  // Holes for a course's main layout: the shared map, with anything set on this phone laid over it.
+  function layoutHoles(c) {
+    const base = c.map ? c.map.holes : [], mine = db.pins[lk(c.name, "")] || {};
+    const n = Math.max(base.reduce((m, h) => Math.max(m, h.n), 0), ...Object.keys(mine).map(k => +k + 1), 0);
+    const out = [];
+    for (let i = 1; i <= n; i++) {
+      const g = Object.assign({ n: i }, base.find(h => h.n === i) || {}), f = mine[i - 1] || {};
+      if (f.tee) g.tee = f.tee; if (f.basket) g.basket = f.basket;
+      if (f.tee || f.basket) { g.mine = true; g.path = g.tee && g.basket ? [g.tee, ...(f.bends || []), g.basket] : null; g.len = g.path ? pathLen(g.path) : null; }
+      out.push(g);
+    }
+    return out;
+  }
   function renderCourseHoles(c) {
     const el = $("#cHoles"); if (!el) return;
-    const hs = c.map ? c.map.holes : null;
-    if (!hs) return;
-    if (!hs.length) { el.innerHTML = `<p class="none">This course's holes aren't on the shared map yet. You can still keep score here, and set each tee and basket yourself as you play.</p>`; return; }
+    if (!c.map && !Object.keys(db.pins[lk(c.name, "")] || {}).length) return;
+    const hs = layoutHoles(c).filter(h => h.tee || h.basket || h.par);
+    const lay = `<div class="layrow"><button type="button" class="btn primary" id="cLay">${hs.length ? "Edit the hole layout" : "Lay out the holes"}</button>${hs.some(h => h.mine) ? `<button type="button" class="btn" id="cSend">Send this layout</button>` : ""}</div>`;
+    if (!hs.length) { el.innerHTML = lay + `<p class="none">This course's holes aren't mapped yet. Lay them out on the photo from home, or set each tee and basket as you play.</p>`; return; }
     const u = G.shortU();
-    el.innerHTML = `<h2 class="sect">Holes</h2><div class="tablewrap"><table class="htable"><thead><tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col" class="r">Length</th></tr></thead><tbody>
+    el.innerHTML = lay + `<h2 class="sect">Holes</h2><div class="tablewrap"><table class="htable"><thead><tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col" class="r">Length</th></tr></thead><tbody>
       ${hs.map(h => `<tr><th scope="row">${h.n}</th><td>${h.par || "–"}</td><td class="r">${h.len ? G.short(h.len) + " " + u : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  $("#courseDetail").addEventListener("click", e => {
+    const id = decodeURIComponent((location.hash.split("/")[1] || "")), c = db.courses[id]; if (!c) return;
+    if (e.target.closest("#cLay")) startLayout(c);
+    else if (e.target.closest("#cSend")) sendLayout(c);
+    else if (e.target.closest("[data-base]")) { db.settings.sat = e.target.closest("[data-base]").dataset.base === "sat"; save(); drawCourseMap(c); }
+  });
+
+  let baseLayer = null;
+  function setBase(c) {
+    if (baseLayer) cmap.removeLayer(baseLayer);
+    const sat = db.settings.sat !== false;
+    baseLayer = sat ? G.satLayer(L) : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+    baseLayer.addTo(cmap);
+    document.querySelectorAll("[data-base]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.base === "sat") === sat)));
   }
   function drawCourseMap(c) {
     const el = $("#cmap"); if (!el || !window.L || !c.ll) { if (el) el.parentElement.hidden = true; return; }
     if (cmap) { cmap.remove(); cmap = null; }
-    cmap = L.map(el, { zoomControl: false, scrollWheelZoom: false, tap: true, attributionControl: true });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(cmap);
+    baseLayer = null;
+    cmap = L.map(el, { zoomControl: false, scrollWheelZoom: false, tap: true, attributionControl: true, maxZoom: 20 });
     cmap.attributionControl.setPrefix(false);
+    setBase(c);
     const pts = [], opts = [];
     const m = c.map;
     if (m && m.outline && m.outline.length > 2) { L.polygon(m.outline, { color: "#24493a", weight: 2, fillColor: "#24493a", fillOpacity: .08, interactive: false }).addTo(cmap); opts.push(...m.outline); }
     let li = 0;
-    if (m) m.holes.forEach(h => {
-      if (h.path) { const pl = L.polyline(h.path, { color: "#d6521c", weight: 4, opacity: .9, lineCap: "round", className: "holeline" }).addTo(cmap); pts.push(...h.path); const pe = pl.getElement && pl.getElement(); if (pe) { pe.setAttribute("pathLength", "1"); pe.style.setProperty("--i", li++); } }
-      if (h.tee) L.marker(h.tee, { icon: L.divIcon({ className: "mk-tee", html: "", iconSize: [14, 8] }), interactive: false }).addTo(cmap);
-      if (h.basket) L.marker(h.basket, { icon: L.divIcon({ className: "mk-basket", html: `<span>${h.n}</span>`, iconSize: [26, 26] }), title: "Hole " + h.n }).addTo(cmap);
+    layoutHoles(c).forEach(h => {
+      if (h.path) { const pl = L.polyline(h.path, { color: "#ff6a2b", weight: 4, opacity: .95, lineCap: "round", className: "holeline" }).addTo(cmap); pts.push(...h.path); const pe = pl.getElement && pl.getElement(); if (pe) { pe.setAttribute("pathLength", "1"); pe.style.setProperty("--i", li++); } }
+      if (h.tee) { L.marker(h.tee, { icon: L.divIcon({ className: "mk-tee", html: "", iconSize: [14, 8] }), interactive: false }).addTo(cmap); pts.push(h.tee); }
+      if (h.basket) { L.marker(h.basket, { icon: L.divIcon({ className: "mk-basket", html: `<span>${h.n}</span>`, iconSize: [26, 26] }), title: "Hole " + h.n }).addTo(cmap); pts.push(h.basket); }
     });
     // Frame the holes when the map has them, so the numbers stay readable in a big park.
     const frame = pts.length > 1 ? pts : opts;
     if (frame.length > 1) cmap.fitBounds(L.latLngBounds(frame), { padding: [28, 28], maxZoom: 18 });
-    else { cmap.setView(c.ll, 16); L.marker(c.ll, { icon: L.divIcon({ className: "mk-basket", html: `<span>&bull;</span>`, iconSize: [26, 26] }) }).addTo(cmap); }
+    else { cmap.setView(c.ll, 17); L.marker(c.ll, { icon: L.divIcon({ className: "mk-basket", html: `<span>&bull;</span>`, iconSize: [26, 26] }) }).addTo(cmap); }
     const f = live.fix || (G.current && G.current());
     if (f && f.ll && G.dist(f.ll, c.ll) < 5000) L.circleMarker(f.ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#2a7de1", fillOpacity: 1 }).addTo(cmap);
+  }
+
+  // ---------- Laying out holes on the photo ----------
+  const lay = { c: null, n: 1, layer: null, stopGps: null, fix: null };
+  const layFix = () => { const key = lk(lay.c.name, ""); db.pins[key] = db.pins[key] || {}; return db.pins[key]; };
+  function startLayout(c) {
+    lay.c = c; const hs = layoutHoles(c);
+    const firstOpen = hs.find(h => !h.tee || !h.basket);
+    lay.n = firstOpen ? firstOpen.n : hs.length ? Math.min(hs.length + 1, 36) : 1;
+    document.body.classList.add("laying");
+    $(".cmapwrap").insertAdjacentHTML("afterend", `<div class="laybar" id="layBar" role="region" aria-label="Lay out the holes"></div>`);
+    db.settings.sat = true; save(); setBase(c);
+    cmap.dragging.enable(); cmap.touchZoom.enable(); cmap.doubleClickZoom.disable();
+    setTimeout(() => cmap.invalidateSize(), 260);
+    lay.layer = L.layerGroup().addTo(cmap);
+    cmap.on("click", layTap);
+    lay.stopGps = G.watch(f => { lay.fix = f; const b = $("#layGps"); if (b) b.disabled = !f; });
+    drawLayout(true);
+    $(".cmapwrap").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+  }
+  function endLayout() {
+    if (!lay.c) return;
+    const c = lay.c; lay.c = null;
+    if (lay.stopGps) { lay.stopGps(); lay.stopGps = null; }
+    document.body.classList.remove("laying");
+    const bar = $("#layBar"); if (bar) bar.remove();
+    if (cmap) cmap.off("click", layTap);
+    if (location.hash === "#course/" + encodeURIComponent(c.id)) { drawCourseMap(c); renderCourseHoles(c); setTimeout(() => cmap && cmap.invalidateSize(), 260); }
+  }
+  window.addEventListener("hashchange", () => { if (lay.c) { if (lay.stopGps) lay.stopGps(); lay.stopGps = null; lay.c = null; document.body.classList.remove("laying"); } });
+  function layPut(ll) {
+    const all = layFix(), f = all[lay.n - 1] = all[lay.n - 1] || {};
+    if (!f.tee) f.tee = ll;
+    else if (!f.basket) f.basket = ll;
+    else {
+      // A bend goes between the points it sits closest to along the fairway.
+      const path = [f.tee, ...(f.bends || []), f.basket];
+      let best = 0, cost = Infinity;
+      for (let i = 0; i < path.length - 1; i++) { const d = G.dist(path[i], ll) + G.dist(ll, path[i + 1]) - G.dist(path[i], path[i + 1]); if (d < cost) { cost = d; best = i; } }
+      f.bends = f.bends || []; f.bends.splice(best, 0, ll);
+    }
+    save(); feel(1); drawLayout();
+  }
+  function layTap(e) { if (lay.c) layPut([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); }
+  function drawLayout(frame) {
+    if (!lay.c || !cmap) return;
+    lay.layer.clearLayers();
+    const hs = layoutHoles(lay.c), cur = hs.find(h => h.n === lay.n) || { n: lay.n };
+    const f = layFix()[lay.n - 1] || {};
+    hs.forEach(h => {
+      if (h.n === lay.n || !h.path) return;
+      L.polyline(h.path, { color: "#fff", weight: 3, opacity: .55, dashArray: "2 6", interactive: false }).addTo(lay.layer);
+      L.marker(h.basket, { icon: L.divIcon({ className: "mk-basket dim", html: `<span>${h.n}</span>`, iconSize: [22, 22] }), interactive: false }).addTo(lay.layer);
+    });
+    const path = cur.tee && cur.basket ? [cur.tee, ...(f.bends || []), cur.basket] : null;
+    if (path) L.polyline(path, { color: "#ff6a2b", weight: 5, opacity: .95, lineCap: "round", interactive: false }).addTo(lay.layer);
+    const drag = (k, i) => ev => {
+      const all = layFix(), x = all[lay.n - 1] = all[lay.n - 1] || {}, ll = ev.target.getLatLng(), v = [+ll.lat.toFixed(6), +ll.lng.toFixed(6)];
+      if (k === "bend") x.bends[i] = v; else x[k] = v;
+      save(); drawLayout();
+    };
+    if (cur.tee) L.marker(cur.tee, { draggable: true, icon: L.divIcon({ className: "mk-lay tee", html: "<span>Tee</span>", iconSize: [44, 26] }) }).on("dragend", drag("tee")).addTo(lay.layer);
+    if (cur.basket) L.marker(cur.basket, { draggable: true, icon: L.divIcon({ className: "mk-lay basket", html: `<span>${lay.n}</span>`, iconSize: [34, 34] }) }).on("dragend", drag("basket")).addTo(lay.layer);
+    (f.bends || []).forEach((p, i) => L.marker(p, { draggable: true, title: "Bend. Tap to remove.", icon: L.divIcon({ className: "mk-lay bend", html: "", iconSize: [18, 18] }) })
+      .on("dragend", drag("bend", i)).on("click", () => { const x = layFix()[lay.n - 1]; x.bends.splice(i, 1); save(); drawLayout(); }).addTo(lay.layer));
+    if (frame) {
+      const near = path || [cur.tee, cur.basket].filter(Boolean);
+      const prev = hs.find(h => h.n === lay.n - 1);
+      if (near.length) cmap.setView(near.length > 1 ? L.latLngBounds(near).getCenter() : near[0], Math.max(cmap.getZoom(), 18));
+      else if (prev && prev.basket) cmap.setView(prev.basket, Math.max(cmap.getZoom(), 18));
+      else cmap.setView(lay.c.ll, 18);
+    }
+    renderLayBar(cur, f);
+  }
+  function renderLayBar(cur, f) {
+    const bar = $("#layBar"); if (!bar) return;
+    const total = Math.max(holeCount(lay.c) || 18, ...layoutHoles(lay.c).map(h => h.n));
+    const done = layoutHoles(lay.c).filter(h => h.tee && h.basket).length;
+    const step = !cur.tee ? `Tap the photo where hole ${lay.n}'s tee pad is.` : !cur.basket ? `Now tap where hole ${lay.n}'s basket is.`
+      : `Drag the tee or basket to fine-tune. Tap the photo to bend the fairway around trees.`;
+    bar.innerHTML = `<div class="laytop">
+        <button type="button" class="pbtn" data-l="prev" aria-label="Previous hole" ${lay.n > 1 ? "" : "disabled"}>&lsaquo;</button>
+        <div class="layn"><b>Hole ${lay.n}</b><span>${done} of ${total} laid out${cur.len ? `. ${G.short(cur.len)} ${G.shortU()}` : ""}</span></div>
+        <button type="button" class="pbtn" data-l="next" aria-label="Next hole" ${lay.n < 36 ? "" : "disabled"}>&rsaquo;</button>
+      </div>
+      <p class="laystep">${step}</p>
+      <div class="layacts">
+        <button type="button" class="btn" id="layGps" data-l="gps" ${lay.fix ? "" : "disabled"}>${!cur.tee ? "Tee is where I'm standing" : !cur.basket ? "Basket is where I'm standing" : "Bend where I'm standing"}</button>
+        ${cur.mine ? `<button type="button" class="link danger" data-l="clear">Clear hole ${lay.n}</button>` : ""}
+      </div>
+      <div class="layrow"><button type="button" class="btn primary" data-l="${cur.tee && cur.basket && lay.n < total ? "next" : "done"}">${cur.tee && cur.basket && lay.n < total ? `Next hole` : "Done"}</button>${cur.tee && cur.basket && lay.n < total ? `<button type="button" class="btn" data-l="done">Done for now</button>` : ""}</div>`;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("#layBar [data-l]"); if (!b || !lay.c) return;
+    const k = b.dataset.l;
+    if (k === "prev" && lay.n > 1) { lay.n--; drawLayout(true); }
+    else if (k === "next" && lay.n < 36) { lay.n++; drawLayout(true); }
+    else if (k === "gps" && lay.fix) layPut(lay.fix.ll.map(v => +v.toFixed(6)));
+    else if (k === "clear") { delete layFix()[lay.n - 1]; save(); drawLayout(); toast(`Hole ${lay.n} cleared.`); }
+    else if (k === "done") { endLayout(); toast("Layout saved on this phone."); }
+  });
+
+  // ---------- Sending a layout ----------
+  // The whole layout rides in the link itself, so nothing is uploaded anywhere.
+  const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+  async function sendLayout(c) {
+    const mine = db.pins[lk(c.name, "")] || {};
+    const h = Object.entries(mine).filter(([, f]) => f.tee || f.basket).map(([i, f]) => [+i, f.tee || 0, f.basket || 0, f.bends && f.bends.length ? f.bends : 0]);
+    if (!h.length) return;
+    const url = location.origin + location.pathname + "#layout=" + b64u(JSON.stringify({ v: 1, id: c.id, name: c.name, ll: c.ll, osm: c.osm, holes: c.holes, h }));
+    const text = `Hole layout for ${c.name} in Pine & Chain`;
+    try { if (navigator.share) { await navigator.share({ title: text, url }); return; } } catch (err) { if (err && err.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in a text to send it."); } catch (err) { toast("Couldn't copy the link on this phone."); }
+  }
+  async function takeLayout(code) {
+    let d; try { d = JSON.parse(unb64u(code)); } catch (e) { toast("That layout link didn't come through whole."); return null; }
+    if (!d || !d.name || !Array.isArray(d.h) || !d.h.length) { toast("That layout link didn't come through whole."); return null; }
+    const ok = await ask(`Add the hole layout for ${d.name}? It has ${d.h.length} hole${d.h.length === 1 ? "" : "s"}, and replaces any you've set there.`, "Add layout");
+    if (!ok) return null;
+    const okPt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? [+p[0], +p[1]] : null;
+    const key = lk(String(d.name), ""), out = {};
+    d.h.forEach(([i, t, b, bends]) => {
+      if (!Number.isInteger(i) || i < 0 || i > 35) return;
+      const f = {}; if (okPt(t)) f.tee = okPt(t); if (okPt(b)) f.basket = okPt(b);
+      if (Array.isArray(bends)) f.bends = bends.map(okPt).filter(Boolean).slice(0, 8);
+      if (f.tee || f.basket) out[i] = f;
+    });
+    db.pins[key] = out;
+    let id = typeof d.id === "string" ? d.id : null;
+    if (id && !db.courses[id] && okPt(d.ll) && Array.isArray(d.osm)) keepCourse({ id, name: String(d.name), ll: okPt(d.ll), osm: d.osm, holes: d.holes });
+    save(); toast(`Layout for ${d.name} added.`);
+    return id && db.courses[id] ? id : null;
   }
 
   // ---------- Offline ----------

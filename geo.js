@@ -221,18 +221,38 @@
 
   // ---------- Hole drawing ----------
   // Draws a hole as SVG: fairway line from tee to basket, with the player's dot when close by.
-  function holeSVG(h, me, w = 320, hgt = 200) {
+  // Free satellite photos: USGS National Map orthoimagery (public domain, 6 inch to 1 meter in most of the US).
+  const SAT = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage";
+  const SAT_CREDIT = "Imagery USGS, USDA";
+  function satImage(w, s, e, n, pw, ph) {
+    return `${SAT}?bbox=${w.toFixed(6)},${s.toFixed(6)},${e.toFixed(6)},${n.toFixed(6)}&bboxSR=4326&imageSR=4326&size=${pw},${ph}&format=jpg&f=image`;
+  }
+  // A Leaflet layer that asks the same service for each 256 px tile (at double size, for sharp phone screens).
+  function satLayer(L) {
+    const R = 20037508.342789244;
+    const T = L.TileLayer.extend({
+      getTileUrl(c) {
+        const sz = 2 * R / Math.pow(2, c.z), x0 = -R + c.x * sz, y1 = R - c.y * sz;
+        return `${SAT}?bbox=${x0.toFixed(2)},${(y1 - sz).toFixed(2)},${(x0 + sz).toFixed(2)},${y1.toFixed(2)}&bboxSR=3857&imageSR=3857&size=512,512&format=jpg&f=image`;
+      }
+    });
+    return new T("", { maxZoom: 20, minZoom: 12, tileSize: 256, attribution: SAT_CREDIT, className: "satlayer" });
+  }
+
+  function holeSVG(h, me, w = 320, hgt = 200, sat = false) {
     if (!h || !h.tee || !h.basket) return "";
     const pts = (h.path || [h.tee, h.basket]).slice();
-    const all = pts.concat(me && dist(me, h.basket) < 600 ? [me] : []);
+    const near = me && dist(me, h.basket) < 600;
+    const all = pts.concat(near ? [me] : []);
     // Rotate so the hole plays bottom to top.
     const b = bearing(h.tee, h.basket) * Math.PI / 180;
-    const lat0 = h.tee[0], k = Math.cos(rad(lat0));
-    const proj = p => { const x = (p[1] - h.tee[1]) * k * 111320, y = (p[0] - h.tee[0]) * 110540; return [x * Math.cos(b) - y * Math.sin(b), x * Math.sin(b) + y * Math.cos(b)]; };
+    const lat0 = h.tee[0], lon0 = h.tee[1], k = Math.cos(rad(lat0));
+    const KX = k * 111320, KY = 110540;
+    const proj = p => { const x = (p[1] - lon0) * KX, y = (p[0] - lat0) * KY; return [x * Math.cos(b) - y * Math.sin(b), x * Math.sin(b) + y * Math.cos(b)]; };
     const P = all.map(proj);
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const pad = 26;
+    const pad = sat ? 34 : 26;
     const scale = Math.min((hgt - pad * 2) / Math.max(maxY - minY, 1), (w - pad * 2) / Math.max(maxX - minX, 1));
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
@@ -241,13 +261,27 @@
     const d = line.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
     const [tx, ty] = line[0], [bx, by] = line[line.length - 1];
     let meDot = "";
-    if (me && dist(me, h.basket) < 600) { const [mx, my] = toS(proj(me)); meDot = `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" class="me-halo"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" class="me"/>`; }
-    return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg" role="img" aria-label="Hole map from tee to basket">
-      <path d="${d}" class="fw" pathLength="1"/><path d="${d}" class="fwline"/>
+    if (near) { const [mx, my] = toS(proj(me)); meDot = `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" class="me-halo"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" class="me"/>`; }
+    let photo = "";
+    if (sat) {
+      // The photo covers the hole with a wide margin and doesn't depend on where you stand,
+      // so its address stays the same for the whole hole and the phone fetches it once.
+      const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+      const len = Math.max(dist(h.tee, h.basket), 60), m = Math.max(90, len * 0.9);
+      const S = Math.min(...la) - m / KY, N = Math.max(...la) + m / KY, W = Math.min(...lo) - m / KX, E = Math.max(...lo) + m / KX;
+      const mw = (E - W) * KX, mh = (N - S) * KY, px = Math.min(1600, Math.round(Math.max(mw, mh) * 2.4));
+      const pw = Math.round(mw >= mh ? px : px * mw / mh), ph = Math.round(mh >= mw ? px : px * mh / mw);
+      // Map local meters (east, south) onto the rotated screen.
+      const cb = Math.cos(b), sb = Math.sin(b);
+      const mx = [scale * cb, -scale * sb, scale * sb, scale * cb, w / 2 - cx * scale, hgt / 2 + cy * scale].map(v => v.toFixed(4)).join(" ");
+      photo = `<rect width="${w}" height="${hgt}" class="satbg"/><image class="sat" href="${satImage(W, S, E, N, pw, ph)}" x="${((W - lon0) * KX).toFixed(1)}" y="${(-(N - lat0) * KY).toFixed(1)}" width="${mw.toFixed(1)}" height="${mh.toFixed(1)}" preserveAspectRatio="none" transform="matrix(${mx})"/><rect width="${w}" height="${hgt}" class="satshade"/>`;
+    }
+    return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg${sat ? " withsat" : ""}" role="img" aria-label="Hole map from tee to basket">
+      ${photo}<path d="${d}" class="fw" pathLength="1"/><path d="${d}" class="fwline"/>
       <rect x="${(tx - 9).toFixed(1)}" y="${(ty - 5).toFixed(1)}" width="18" height="10" rx="2" class="teepad"/>
       <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="16" class="ring"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" class="pin"/>
-      ${meDot}</svg>`;
+      ${meDot}${sat ? `<text x="${w - 8}" y="${hgt - 8}" class="satcredit" text-anchor="end">${SAT_CREDIT}</text>` : ""}</svg>`;
   }
 
-  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG };
+  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, satLayer, SAT_CREDIT };
 })();

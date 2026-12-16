@@ -716,3 +716,41 @@ body.locked { overflow: hidden; }
 .signfull.zoom { overflow: auto; cursor: zoom-out; -webkit-overflow-scrolling: touch; }
 .signfull.zoom img { width: 250%; max-width: none; max-height: none; object-fit: fill; }
 @media (prefers-reduced-motion: reduce) { .signthumb img { transition: none; } }
+
+/* Satellite photos and laying out holes */
+.holesvg.withsat { max-height: none; border-radius: 16px; overflow: hidden; }
+.holesvg .satbg { fill: #22352b; }
+.holesvg .satshade { fill: rgb(8 20 14 / .18); }
+.holesvg.withsat .fw { stroke: rgb(255 255 255 / .16); stroke-width: 26; }
+.holesvg.withsat .fwline { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 1 7; opacity: .95; }
+.holesvg.withsat .teepad { fill: #fff; stroke: rgb(0 0 0 / .35); stroke-width: 1; }
+.holesvg.withsat .ring { stroke: #ff7a3d; stroke-width: 3; filter: drop-shadow(0 0 2px rgb(0 0 0 / .6)); }
+.holesvg.withsat .pin { fill: #ff7a3d; }
+.holesvg .satcredit { font: 500 9px var(--body); fill: rgb(255 255 255 / .7); }
+.cmapwrap { position: relative; }
+.basesw { position: absolute; z-index: 500; top: 12px; right: 12px; display: flex; padding: 3px; border-radius: 999px; background: rgb(18 34 26 / .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.basesw button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: rgb(255 255 255 / .78); font: 600 14px/1 var(--body); }
+.basesw button[aria-pressed="true"] { background: #fff; color: #17301f; }
+.satlayer { filter: saturate(1.05) contrast(1.04); }
+.mk-basket.dim { opacity: .7; }
+.layrow { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 4px; }
+.layrow .btn { flex: 1 1 auto; }
+body.laying .cmap { height: 58vh; height: 58dvh; }
+body.laying #cHoles, body.laying .cinfo, body.laying #courseDetail .fine, body.laying #courseDetail .rounds, body.laying #courseDetail .sect { display: none; }
+.laybar { position: sticky; bottom: 0; z-index: 20; margin-inline: calc(50% - 50vw); padding: 14px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -12px 30px -20px rgb(0 0 0 / .4); }
+.laybar > * { max-width: 564px; margin-inline: auto; }
+.laytop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.layn { text-align: center; }
+.layn b { display: block; font: 800 30px/1 var(--display); }
+.layn span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.pbtn { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-size: 28px; line-height: 1; }
+.pbtn:disabled { opacity: .35; }
+.laystep { margin: 12px 0 8px; text-align: center; color: var(--ink); }
+.layacts { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.layacts .btn { min-height: 42px; font-size: 15px; }
+.laybar .layrow { margin: 12px auto 0; }
+.mk-lay { display: grid; place-items: center; }
+.mk-lay span { display: grid; place-items: center; width: 100%; height: 100%; font: 700 13px/1 var(--body); color: #fff; }
+.mk-lay.tee span { border-radius: 6px; background: #1d3a2c; border: 2px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .45); }
+.mk-lay.basket span { border-radius: 50%; background: #ff6a2b; border: 3px solid #fff; font-size: 15px; box-shadow: 0 2px 8px rgb(0 0 0 / .45); }
+.mk-lay.bend { border-radius: 50%; background: #fff; border: 3px solid #ff6a2b; box-shadow: 0 1px 6px rgb(0 0 0 / .45); }
