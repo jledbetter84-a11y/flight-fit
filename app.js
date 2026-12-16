@@ -330,9 +330,10 @@
   function verdict(r) {
     const tps = r.players.map(id => ({ id, tp: toPar(r, id) })).filter(x => x.tp != null).sort((a, b) => a.tp - b.tp);
     if (!tps.length) return "Round done";
-    if (tps.length === 1) return `${esc(pname(tps[0].id))} shot ${fmtPar(tps[0].tp)}`;
+    const say = tp => tp === 0 ? "even par" : fmtPar(tp);
+    if (tps.length === 1) return `${esc(pname(tps[0].id))} shot ${say(tps[0].tp)}`;
     const gap = tps[1].tp - tps[0].tp;
-    if (gap === 0) return tps.every(x => x.tp === tps[0].tp) ? `All square at ${fmtPar(tps[0].tp)}` : `A tie at the top, ${fmtPar(tps[0].tp)}`;
+    if (gap === 0) return tps.every(x => x.tp === tps[0].tp) ? `All square at ${say(tps[0].tp)}` : `A tie at the top at ${say(tps[0].tp)}`;
     return `${esc(pname(tps[0].id))} wins by ${gap}`;
   }
   function statsTable(r) {
