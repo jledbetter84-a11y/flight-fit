@@ -935,3 +935,6 @@ body.laying main { padding-bottom: 0; }
 .recs .card:not(:first-child) .stamps, .recs .card:not(:first-child) .verdict { display: none; }
 .recs .card:not(:first-child) .meta { display: flex; align-items: center; gap: 12px; }
 .recs .card:not(:first-child) .meta .btn { min-height: 44px; }
+
+.mark { padding: 8px 12px 8px 0; margin: -8px 0; }
+.band:has(.hero-ph) .back.light { background: rgba(0,0,0,.35); }
