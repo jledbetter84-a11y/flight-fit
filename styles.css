@@ -929,3 +929,9 @@ body.laying main { padding-bottom: 0; }
 .gps-main .acc { order: 3; }
 .arm label.big > span:first-child { display: flex; flex-direction: column-reverse; }
 .arm label.big .lbl { margin: 4px 0 0; }
+
+/* Starting bag: the first pick is the full card; the rest are one compact row each. */
+.recs .card:not(:first-child) { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; padding: 10px 14px; column-gap: 12px; }
+.recs .card:not(:first-child) .stamps, .recs .card:not(:first-child) .verdict { display: none; }
+.recs .card:not(:first-child) .meta { display: flex; align-items: center; gap: 12px; }
+.recs .card:not(:first-child) .meta .btn { min-height: 44px; }

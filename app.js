@@ -130,7 +130,7 @@
 
   function renderBar() {
     const r = active();
-    $("#barCtx").textContent = !r ? "" : document.body.dataset.view !== "play" ? `Hole ${ui.hole + 1} in progress` : r.course;
+    $("#barCtx").textContent = !r ? "" : document.body.dataset.view !== "play" ? `Hole ${ui.hole + 1} in progress` : "";
     $("#barCtx").onclick = r ? () => { location.hash = "#play"; } : null;
   }
 
