@@ -7,7 +7,7 @@ p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.
 p.on('requestfailed', r => { if (/nationalmap/.test(r.url())) errs.push('FAIL ' + r.failure()?.errorText + ' ' + r.url().slice(0, 110)); });
 let ok = 0; p.on('response', r => { if (/nationalmap/.test(r.url())) { ok++; if (ok < 4) console.log('resp', r.status(), r.fromServiceWorker(), r.url().slice(0, 100)); } });
 const base = 'https://jledbetter84-a11y.github.io/flight-fit/';
-await p.waitForTimeout(1); await p.goto(base + '#play'); await p.waitForTimeout(4000); console.log('ver:', await p.evaluate(() => fetch('sw.js').then(r => r.text()).then(t => t.match(/pc-v\\d+/)[0])));
+await p.waitForTimeout(1); await p.goto(base + '#play'); await p.waitForTimeout(4000); console.log('ver:', await p.evaluate(() => fetch('sw.js').then(r => r.text()).then(t => t.match(/pc-v[0-9]+/)[0])));
 console.log('sw:', await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller ? 'controlled' : 'none'));
 await p.reload(); await p.waitForTimeout(4000);
 console.log('sw after reload:', await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller ? 'controlled' : 'none'));
