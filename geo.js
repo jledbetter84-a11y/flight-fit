@@ -25,7 +25,7 @@
   const setUnits = u => { units = u === "m" ? "m" : "ft"; };
   const getUnits = () => units;
   // Short distances (on a hole) in feet or meters.
-  const short = m => m == null ? "–" : units === "m" ? Math.round(m) : Math.round(m * 3.28084);
+  const short = m => m == null ? "n/a" : units === "m" ? Math.round(m) : Math.round(m * 3.28084);
   const shortU = () => units === "m" ? "m" : "ft";
   // Longer distances (to a course) in miles or kilometers.
   function far(m) {
@@ -334,5 +334,25 @@
       ${meDot}${sat ? `<text x="${w - 8}" y="${hgt - 8}" class="satcredit" text-anchor="end">${SAT_CREDIT}</text>` : ""}</svg>`;
   }
 
-  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, areaSVG, satLayer, satUrls, SAT_CREDIT };
+  // A plain photo of the ground around a spot, for headers and list pictures. spanM is north to south.
+  function photo(ll, w, h, spanM) {
+    const dLat = spanM / 2 / 110540, dLon = spanM * w / h / 2 / (111320 * Math.cos(rad(ll[0])));
+    return satImage(ll[1] - dLon, ll[0] - dLat, ll[1] + dLon, ll[0] + dLat, w, h);
+  }
+  // The same ground from the quick pre-cut tiles, laid out around a point in a square 2r pixels wide (ll at its center).
+  // The sharp photo, when asked for, goes on top and fades in if it arrives.
+  function mosaic(ll, r, sharpM) {
+    const fx = tileX(ll[1], TZ), fy = tileY(ll[0], TZ), e = r / 256;
+    let html = "";
+    for (let x = Math.floor(fx - e); x <= Math.floor(fx + e); x++)
+      for (let y = Math.floor(fy - e); y <= Math.floor(fy + e); y++)
+        html += `<img class="tl" alt="" decoding="async" src="${TILES.replace("{z}", TZ).replace("{y}", y).replace("{x}", x)}" style="left:${((x - fx) * 256 + r).toFixed(1)}px;top:${((y - fy) * 256 + r).toFixed(1)}px">`;
+    if (sharpM) {
+      const mpp = 156543.03392 * Math.cos(rad(ll[0])) / Math.pow(2, TZ), px = sharpM / mpp;
+      html += `<img class="ph" alt="" decoding="async" src="${photo(ll, 800, 800, sharpM)}" style="left:${(r - px / 2).toFixed(1)}px;top:${(r - px / 2).toFixed(1)}px;width:${px.toFixed(1)}px;height:${px.toFixed(1)}px">`;
+    }
+    return html;
+  }
+
+  window.PCGeo = { photo, mosaic, dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, areaSVG, satLayer, satUrls, SAT_CREDIT };
 })();

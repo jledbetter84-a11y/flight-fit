@@ -6,7 +6,7 @@
 <title>Pine &amp; Chain</title>
 <meta name="claude:search" content="Pine &amp; Chain is a free disc golf scorecard for phones. You start a round, pick players, tap scores hole by hole, and keep every round with stats and filters. It also imports a UDisc CSV export and has a bag tool that shows how discs fly for your arm speed. Pine green and orange, big numbers, works offline.">
 <meta name="description" content="A free disc golf scorecard. Unlimited round history, no ads, works offline, and a bag tool that shows how discs fly for your arm.">
-<meta name="theme-color" content="#1c3a2e">
+<meta name="theme-color" content="#102a20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,6 +50,7 @@
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><use href="#basket"/></svg>
       <span>Pine &amp; Chain</span>
     </a>
+    <span class="bar-title" id="barTitle" aria-hidden="true"></span>
     <span class="bar-ctx" id="barCtx"></span>
   </div>
 </header>
@@ -372,6 +373,7 @@
 <script src="vendor/leaflet.js"></script>
 <script src="flight.js"></script>
 <script src="geo.js"></script>
+<script src="motion.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

@@ -1,4 +1,4 @@
-/* Pine & Chain. One idea: a printed scorecard. Warm card stock, pine ink, one orange for the score you're entering. */
+/* Pine & Chain. One idea: the course seen from above, with your disc flying across it. Deep pine, fog white, blaze orange. */
 
 @font-face { font-family: "Barlow"; src: url(fonts/barlow-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Barlow"; src: url(fonts/barlow-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
@@ -8,37 +8,40 @@
 @font-face { font-family: "Barlow Condensed"; src: url(fonts/barlowcond-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
 
 :root {
-  --bg: #f3efe6;
-  --surface: #fbf9f4;
-  --sunk: #e9e4d8;
-  --ink: #17221d;
-  --muted: #5d6a62;
-  --line: #d8d1c1;
-  --hair: #e4ded0;
-  --pine: #1c3a2e;
-  --pine-2: #24493a;
-  --pine-ink: #eef2ea;
-  --accent: #c2461a;
-  --accent-ink: #fff;
-  --under: #1f6a4c;
-  --over: #9a3b1c;
-  --warn: #a45a06;
-  --fairway: #dfe6d6; --fairway-2: #d6dfcc; --rough: #c5d1b9;
+  --bg: #eceee8;
+  --surface: #f9faf6;
+  --sunk: #e0e4dc;
+  --ink: #0f1a15;
+  --muted: #536159;
+  --line: #cbd1c6;
+  --hair: #dce0d7;
+  --pine: #102a20;
+  --pine-2: #1b3d2f;
+  --pine-ink: #f0f3ec;
+  --accent: #ff5a1f;
+  --accent-ink: #1c0a02;
+  --accent-text: #b83c0c;
+  --under: #146b49;
+  --over: #a5340f;
+  --warn: #945000;
+  --fairway: #d9e2d3; --fairway-2: #cedac8; --rough: #bccbb4;
   --c1: #d6521c; --c2: #2563b8; --c3: #b0246e; --c4: #12806f; --c5: #6d43b8; --c6: #9c7300; --c7: #4b5a52; --c8: #c43737;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --mono: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --r: 14px;
+  --r: 18px;
   --tabh: 64px;
+  --spring: cubic-bezier(.3, 1.35, .45, 1);
+  --out: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1512; --surface: #151f1a; --sunk: #101914; --ink: #e8ede6; --muted: #93a398; --line: #2a3832; --hair: #1f2b26;
-    --pine: #1d3e31; --pine-2: #25503f; --pine-ink: #e3ebe1; --accent: #f06a2e; --accent-ink: #1a0b03;
-    --under: #5cc79a; --over: #f08a62; --warn: #e9a14a;
-    --fairway: #17241d; --fairway-2: #1a2a21; --rough: #121d17;
-    --c1: #f06a2e; --c2: #6aa6ff; --c3: #ff6fb4; --c4: #3fcab6; --c5: #b292ff; --c6: #e6c24c; --c7: #a7b8ae; --c8: #ff7070;
+    --bg: #080d0b; --surface: #121b17; --sunk: #0d1411; --ink: #e9efe8; --muted: #94a69b; --line: #293930; --hair: #1c2922;
+    --pine: #112c22; --pine-2: #1d4434; --pine-ink: #e9efe8; --accent: #ff6a30; --accent-ink: #1c0a02; --accent-text: #ff8552;
+    --under: #5fd3a2; --over: #ff946c; --warn: #eda84e;
+    --fairway: #15241c; --fairway-2: #192a21; --rough: #0f1b15;
+    --c1: #ff6a30; --c2: #6aa6ff; --c3: #ff6fb4; --c4: #3fcab6; --c5: #b292ff; --c6: #e6c24c; --c7: #a7b8ae; --c8: #ff7070;
     color-scheme: dark;
   }
 }
@@ -222,7 +225,7 @@ table.card + table.card { border-top: 2px solid var(--line); }
 .btns { display: flex; gap: 8px; }
 
 /* Tabs */
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--pine); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs a { height: var(--tabh); display: grid; place-content: center; justify-items: center; gap: 4px; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 600; }
 .tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabs a[aria-current="page"] { color: var(--accent); }
@@ -728,7 +731,7 @@ body.locked { overflow: hidden; }
 .holesvg.withsat .pin { fill: #ff7a3d; }
 .holesvg .satcredit { font: 500 9px var(--body); fill: rgb(255 255 255 / .7); }
 .cmapwrap { position: relative; }
-.basesw { position: absolute; z-index: 500; top: 12px; right: 12px; display: flex; padding: 3px; border-radius: 999px; background: rgb(18 34 26 / .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.basesw { position: absolute; z-index: 500; top: 12px; right: 12px; display: flex; padding: 3px; border-radius: 999px; background: rgb(18 34 26 / .92); }
 .basesw button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: rgb(255 255 255 / .78); font: 600 14px/1 var(--body); }
 .basesw button[aria-pressed="true"] { background: #fff; color: #17301f; }
 .satlayer { filter: saturate(1.05) contrast(1.04); }
@@ -760,3 +763,147 @@ body.laying #cHoles, body.laying .cinfo, body.laying #courseDetail .fine, body.l
 .nolay { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .nolay p { margin: 0; color: rgb(255 255 255 / .82); font-size: 15px; }
 .nolay .btn { flex: none; min-height: 42px; font-size: 15px; }
+
+/* ---------- Flight pass: photos from above, a floating tab dock, motion that answers your thumb ---------- */
+h1, .band h1, .hname, .band .verdict { letter-spacing: -.022em; }
+.link.danger { color: var(--over); }
+.recs .slot, .gaps .inline, .sheetcard ol.steps li::marker { color: var(--accent-text); }
+
+/* Bar: the title slides up into it once the big one has scrolled away. */
+.bar.scrolled { box-shadow: 0 10px 24px -18px rgb(0 0 0 / .6); }
+.bar-in { position: relative; }
+.mark svg { transform-origin: 50% 10%; }
+.mark svg.chink { animation: chains .8s ease-out; }
+.mark span { transition: opacity .2s, transform .3s var(--out); }
+.bar-title { position: absolute; left: 58px; right: 18px; font: 700 21px/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .35s var(--out); }
+.bar-title.on { opacity: 1; transform: none; }
+.bar-title.on ~ .bar-ctx { visibility: hidden; }
+.bar:has(.bar-title.on) .mark span { opacity: 0; transform: translateY(-10px); }
+
+/* Photo headers: the real course, seen from above. One pine shade keeps the words readable. */
+.band > .band-in, .band > .sign-in { position: relative; z-index: 2; }
+.hero-ph { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.hero-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--pine) 0%, var(--pine) 22%, color-mix(in srgb, var(--pine) 82%, transparent) 52%, color-mix(in srgb, var(--pine) 18%, transparent) 82%, color-mix(in srgb, var(--pine) 40%, transparent) 100%); opacity: 0; transition: opacity .6s; }
+.hero-ph:has(.on)::after { opacity: 1; }
+.mos { position: absolute; left: 50%; top: 50%; margin: -256px 0 0 -256px; transform: scale(1.9); transition: transform 3.5s var(--out); }
+.hero-ph.ready .mos { transform: scale(1.7); }
+.mos img { position: absolute; display: block; max-width: none; opacity: 0; transition: opacity .6s; }
+.mos img.tl { width: 256.6px; height: 256.6px; }
+.mos img.on { opacity: 1; }
+.band:has(.hero-ph) { overflow: hidden; }
+#nearHero:has(.hero-ph) { min-height: min(500px, 62svh); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 26px; }
+#nearHero:has(.hero-ph) .band-in { width: 100%; }
+#nearHero:has(.hero-ph) .arc { bottom: auto; top: 34px; right: max(14px, calc(50% - 300px)); transform: scale(1.18); transform-origin: top right; z-index: 1; }
+#nearHero:has(.hero-ph) .arc-l { stroke: #fff; stroke-width: 2.2; }
+#nearHero:has(.hero-ph) .arc-b path { stroke: #fff; }
+#nearHero:has(.hero-ph) .arc-d { width: 22px; height: 9px; margin: -4.5px 0 0 -11px; }
+#courseDetail .band:has(.hero-ph) { padding-top: 16px; }
+#courseDetail .band:has(.hero-ph) .hname { margin-top: 110px; }
+.band:has(.hero-ph) .facts, .band:has(.hero-ph) .facts4 dt, .band:has(.hero-ph) .morelink, .band:has(.hero-ph) .back.light { color: var(--pine-ink); }
+.band:has(.hero-ph) .btn.onpine { background: color-mix(in srgb, var(--pine) 62%, transparent); border-color: color-mix(in srgb, var(--pine-ink) 45%, transparent); }
+
+/* Tabs: a dock that floats, with a blaze marker that slides to the section you picked. */
+.tabs { left: 12px; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin-inline: auto; padding: 5px; background: var(--pine); border: 1px solid color-mix(in srgb, var(--pine-ink) 14%, transparent); border-radius: 24px; box-shadow: 0 14px 30px -12px rgb(0 0 0 / .5); --i: 0; }
+.tabs:has([data-tab="courses"][aria-current="page"]) { --i: 1; }
+.tabs:has([data-tab="rounds"][aria-current="page"]) { --i: 2; }
+.tabs:has([data-tab="bag"][aria-current="page"]) { --i: 3; }
+.tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 18px; background: var(--accent); transform: translateX(calc(var(--i) * 100%)); transition: transform .5s var(--spring); }
+.tabs a { height: 54px; color: color-mix(in srgb, var(--pine-ink) 74%, transparent); z-index: 1; transition: color .25s, transform .12s ease; }
+.tabs a[aria-current="page"] { color: var(--accent-ink); }
+.tabs a[aria-current="page"]::before { display: none; }
+body { padding-bottom: calc(var(--tabh) + 22px + env(safe-area-inset-bottom, 0px)); }
+.toast { bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px) + 22px); }
+body.laying .tabs { display: none; }
+body.laying { padding-bottom: 0; }
+@media (min-width: 900px) { .tabs { transform: none; left: 0; right: 0; width: 440px; bottom: 16px; padding-bottom: 5px; } body { padding-bottom: 110px; } .toast { bottom: 100px; } }
+
+/* Screens slide the way you're going; a course photo travels from the list to the top of its page. */
+::view-transition-old(root) { animation: vtOut .16s ease-in both; }
+::view-transition-new(root) { animation: vtIn .42s var(--out) both; }
+html[data-dir="back"] { --from: -36px; }
+@keyframes vtOut { to { opacity: 0; } }
+@keyframes vtIn { from { opacity: 0; transform: translateX(var(--from, 36px)); } }
+#courseDetail .hero-ph, #nearHero .hero-ph { view-transition-name: coursephoto; }
+::view-transition-group(coursephoto) { animation-duration: .5s; animation-timing-function: var(--out); }
+::view-transition-old(coursephoto), ::view-transition-new(coursephoto) { height: 100%; object-fit: cover; }
+
+/* Course rows carry a picture of the place. */
+.crow a { grid-template-columns: 76px 1fr auto; grid-template-areas: "p n d" "p m d"; grid-template-rows: auto auto; align-content: center; padding: 12px 0; }
+.crow .cn { align-self: end; }
+.crow .cm { align-self: start; }
+.cp { grid-area: p; position: relative; width: 76px; height: 76px; border-radius: 16px; overflow: hidden; background: var(--pine) url(icons/contours.svg) center / 300px; }
+.cp .mos { width: 80px; height: 80px; margin: -40px 0 0 -40px; transform: none; transition: none; }
+.cn { font-size: 21px; }
+.cd { font-size: 26px; }
+.crow .fav { width: 40px; margin-left: 0; }
+
+/* The tee sign: photo edge to edge, swipe it to change holes. */
+.sign-in { touch-action: pan-y; display: flex; flex-wrap: wrap; column-gap: 10px; }
+.sign-in > * { width: 100%; }
+.sign-in > input { display: none; }
+.sign-in > .gps:not(:has(.gps-main)), .sign-in > .gps:not(:has(.gps-main)) ~ .teesign:not(:has(img)) { width: auto; border-top: 0; padding-top: 0; margin-top: 12px; }
+.sign-map { margin-inline: calc(50% - 50vw); width: 100vw; }
+.sign-map svg, .sign-map .holesvg { max-height: none; border-radius: 0; }
+@media (min-width: 640px) { .sign-map { margin-inline: 0; width: 100%; } .sign-map .holesvg { border-radius: var(--r); } }
+.sign-map .nolay { padding-inline: max(18px, env(safe-area-inset-left, 0px)); }
+.sign .hn { font-size: 84px; }
+.sign-map { margin-top: 6px; }
+.sign .gps { margin-top: 8px; padding-top: 8px; }
+.sign .gv { font-size: 40px; }
+.sign .acc { margin-top: 4px; }
+.sign .gps-act .btn { min-height: 44px; }
+.sign-in > .gps:has(.gps-main) { width: auto; flex: 1; }
+.sign-in > .gps:has(.gps-main) ~ .teesign:not(:has(img)) { width: auto; margin: 8px 0 0; align-self: flex-end; }
+.teesign:not(:has(img)) .signadd { font-size: 0; gap: 0; width: 48px; height: 48px; min-height: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+.teesign:not(:has(img)) .signadd svg { width: 24px; height: 24px; }
+.strip { margin-top: 10px; }
+
+/* Scoring: bigger score, and the number rolls the way you tapped. */
+.scores { border: 0; box-shadow: 0 18px 40px -30px rgb(6 30 20 / .7); border-radius: 22px; }
+.step .sv { width: 68px; height: 68px; font-size: 42px; overflow: hidden; }
+.step > button:not(.sv) { border-radius: 18px; }
+.sv b { display: block; font-weight: inherit; animation: rollUp .32s var(--out); }
+.sv b.down { animation-name: rollDown; }
+@keyframes rollUp { from { transform: translateY(70%); opacity: 0; } }
+@keyframes rollDown { from { transform: translateY(-70%); opacity: 0; } }
+.strip button { width: 42px; height: 42px; border-radius: 50%; font-size: 18px; }
+.strip button.cur { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.holenav .btn { border-radius: 18px; }
+
+/* Larger, clearer shapes elsewhere. */
+.sect { font-size: 30px; }
+.btn { border-radius: 14px; }
+.podium li { border-radius: 22px; padding: 18px 20px; }
+.podium li.lead .big { font-size: 68px; color: var(--accent); }
+.rounds .s { font-size: 48px; }
+.landed { stroke: var(--surface); stroke-width: 1.5; pointer-events: none; }
+
+@media (max-width: 380px) {
+  .sign .hn { font-size: 76px; }
+  .step .sv { width: 56px; height: 56px; font-size: 34px; }
+  .crow a { grid-template-columns: 60px 1fr auto; }
+  .cp { width: 60px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos, .hero-ph.ready .mos { transform: scale(1.7); transition: none; }
+  .mos img { transition: opacity .2s; }
+  .tabs::before, .bar-title, .mark span { transition: none; }
+  .bar-title { transform: none; }
+  .mark svg.chink, .sv b { animation: none; }
+}
+
+.cmapwrap { z-index: 0; isolation: isolate; }
+
+.scores li { padding: 8px 12px 8px 18px; }
+.srow { min-height: 60px; }
+.step .sv { width: 64px; height: 64px; }
+.step > button { height: 52px; }
+.holenav { margin-top: 12px; }
+.sign { padding-top: 6px; padding-bottom: 12px; }
+
+/* The disc table scrolls sideways inside its own box. Without this the whole Bag page widened to fit it on some phones. */
+.lib .tablewrap { contain: paint; }
+/* A drag handle you can actually hit: the sheet follows your thumb down and closes on a flick. */
+.grab { position: relative; touch-action: none; cursor: grab; }
+.grab::before { content: ""; position: absolute; inset: -16px -70px -12px; }
+body.laying main { padding-bottom: 0; }

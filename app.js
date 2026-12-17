@@ -50,7 +50,7 @@
     if (r.parTotal != null && pl.length === r.pars.length) return total(r, pid) - r.parTotal;
     return pl.reduce((a, [s, p]) => a + s - p, 0);
   }
-  const fmtPar = n => n == null ? "–" : n === 0 ? "E" : (n > 0 ? "+" + n : "−" + Math.abs(n));
+  const fmtPar = n => n == null ? "n/a" : n === 0 ? "E" : (n > 0 ? "+" + n : "−" + Math.abs(n));
   const parClass = n => n == null ? "" : n < 0 ? "under" : n > 0 ? "over" : "even";
   function scoreKind(s, p) {
     if (s == null) return "";
@@ -97,6 +97,8 @@
     const same = (views.includes(next) ? next : "play") === document.body.dataset.view;
     const skip = swipeBack; swipeBack = false;
     if (routed && !same && !skip && document.startViewTransition && !calm()) {
+      const order = ["play", "courses", "course", "rounds", "round", "bag"];
+      document.documentElement.dataset.dir = order.indexOf(next) < order.indexOf(document.body.dataset.view) ? "back" : "fwd";
       try { const t = document.startViewTransition(go); [t.ready, t.finished, t.updateCallbackDone].forEach(q => q && q.catch(() => {})); } catch (e) { go(); }
     }
     else go();
@@ -281,8 +283,8 @@
     $("#nextHole").textContent = last ? "Finish round" : "Next hole";
     $("#prevHole").disabled = h === 0;
     $("#liveCard").innerHTML = cardTable(r, h);
-    if (ui.pop) { const sv = $(`#scores [data-set="${ui.pop}"]`); if (sv) sv.classList.add("pop"); ui.pop = null; }
-    if (ui.doneHole != null) { const b = $(`#strip [data-hole="${ui.doneHole}"]`); if (b && !calm()) b.classList.add("justdone"); ui.doneHole = null; }
+    if (ui.pop) { const sv = $(`#scores [data-set="${ui.pop}"]`); if (sv) { sv.classList.add("pop"); if (ui.dir) sv.innerHTML = `<b class="${ui.dir > 0 ? "up" : "down"}">${sv.textContent}</b>`; } ui.pop = null; ui.dir = 0; }
+    if (ui.doneHole != null) { const b = $(`#strip [data-hole="${ui.doneHole}"]`); if (b && !calm()) b.classList.add("justdone"); const m = $(".mark svg"); m.classList.remove("chink"); void m.getBoundingClientRect(); m.classList.add("chink"); ui.doneHole = null; }
     renderSign();
   }
   // A word that lifts off the score for a birdie or better. Waits a beat so a run of quick taps shows only where it lands.
@@ -357,7 +359,7 @@
     const val = Math.max(1, Math.min(15, next));
     const under = v => v == null || v === 1 ? null : v - par <= -3 ? "albatross" : v - par === -2 ? "eagle" : v - par === -1 ? "birdie" : null;
     const kind = under(val) !== under(cur) ? under(val) : null;
-    ui.pop = pid;
+    ui.pop = pid; ui.dir = val - (cur == null ? par : cur);
     r.scores[pid][ui.hole] = val;
     if (!wasDone && r.players.every(id => r.scores[id][ui.hole] != null)) ui.doneHole = ui.hole;
     save(); renderPlay();
@@ -492,12 +494,12 @@
       const best = pool.length ? pool.reduce((a, x) => x.tp < a.tp ? x : a) : null;
       let birdies = 0, pars = 0, holes = 0;
       list.forEach(r => (r.scores[me] || []).forEach((s, i) => { if (s == null || r.parsGuessed) return; holes++; const d = s - r.pars[i]; if (d < 0) birdies++; if (d === 0) pars++; }));
-      const avgTxt = avg == null ? "–" : (Math.abs(avg) < 0.05 ? "E" : (avg > 0 ? "+" : "−") + Math.abs(avg).toFixed(1));
+      const avgTxt = avg == null ? "n/a" : (Math.abs(avg) < 0.05 ? "E" : (avg > 0 ? "+" : "−") + Math.abs(avg).toFixed(1));
       $("#stats").innerHTML = `
         <div class="stat"><span class="v">${list.length}</span><span class="k">Rounds</span></div>
-        <div class="stat"><span class="v ${best ? parClass(best.tp) : ""}">${best ? fmtPar(best.tp) : "–"}</span><span class="k">Best${full18.length ? " 18" : ""}</span></div>
+        <div class="stat"><span class="v ${best ? parClass(best.tp) : ""}">${best ? fmtPar(best.tp) : "n/a"}</span><span class="k">Best${full18.length ? " 18" : ""}</span></div>
         <div class="stat"><span class="v">${avgTxt}</span><span class="k">Average</span></div>
-        <div class="stat"><span class="v">${holes ? Math.round(birdies / holes * 100) + "%" : "–"}</span><span class="k">Birdie rate</span></div>`;
+        <div class="stat"><span class="v">${holes ? Math.round(birdies / holes * 100) + "%" : "n/a"}</span><span class="k">Birdie rate</span></div>`;
     } else $("#stats").innerHTML = "";
 
     const people = db.players.filter(p => all.some(r => r.players.includes(p.id)));
@@ -561,8 +563,8 @@
       html += `<section class="ins">
         <div class="ins-h"><h2 class="sect">Tracked stats</h2><span class="ins-v">${tr.length} round${tr.length === 1 ? "" : "s"}</span></div>
         <div class="trio">
-          <div><b data-pct="${fwN ? Math.round(fw / fwN * 100) : ""}">${fwN ? Math.round(fw / fwN * 100) + "%" : "–"}</b><span>Fairways hit</span></div>
-          <div><b data-pct="${c1N ? Math.round(c1 / c1N * 100) : ""}">${c1N ? Math.round(c1 / c1N * 100) + "%" : "–"}</b><span>Circle 1 in reg</span></div>
+          <div><b data-pct="${fwN ? Math.round(fw / fwN * 100) : ""}">${fwN ? Math.round(fw / fwN * 100) + "%" : "n/a"}</b><span>Fairways hit</span></div>
+          <div><b data-pct="${c1N ? Math.round(c1 / c1N * 100) : ""}">${c1N ? Math.round(c1 / c1N * 100) + "%" : "n/a"}</b><span>Circle 1 in reg</span></div>
           <div><b data-dec="${(ob / tr.length).toFixed(1)}">${(ob / tr.length).toFixed(1)}</b><span>OB a round</span></div>
         </div>
       </section>`;
@@ -960,8 +962,8 @@
     }
     const hm = $("#holeMap"), oldG = hm.querySelector("g.satg");
     hm.hidden = !drawn && !spot;
-    hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 230, db.settings.sat !== false)
-      : spot ? G.areaSVG(spot, me) + `<div class="nolay"><p>Hole ${ui.hole + 1} isn't laid out yet.</p><button type="button" class="btn onpine" id="layHere">Lay out hole ${ui.hole + 1}</button></div>` : "";
+    hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 196, db.settings.sat !== false)
+      : spot ? G.areaSVG(spot, me, 340, 196) + `<div class="nolay"><p>Hole ${ui.hole + 1} isn't laid out yet.</p><button type="button" class="btn onpine" id="layHere">Lay out hole ${ui.hole + 1}</button></div>` : "";
     // Keep the photo that's already on screen when only your dot moved, so it doesn't blink on every GPS update.
     const newG = hm.querySelector("g.satg");
     if (oldG && newG && oldG.dataset.k === newG.dataset.k) { if (newG.hasAttribute("transform")) oldG.setAttribute("transform", newG.getAttribute("transform")); newG.replaceWith(oldG); }
@@ -977,7 +979,7 @@
     let main = "";
     if (live.measure) {
       const d = me ? G.dist(live.measure.from, me) : null;
-      main = `<div class="gps-main"><span class="k">Throw so far</span><span class="gv">${d == null ? "&ndash;" : G.short(d)}<small>${u}</small></span>${accLine(f)}</div>
+      main = `<div class="gps-main"><span class="k">Throw so far</span><span class="gv">${d == null ? "n/a" : G.short(d)}<small>${u}</small></span>${accLine(f)}</div>
         <div class="gps-act"><button type="button" class="btn onpine" data-g="mark">It landed here</button><button type="button" class="link onpine" data-g="cancel">Cancel</button></div>`;
     } else {
       if (g && g.basket) {
@@ -987,7 +989,7 @@
             ? `<div class="gps-main"><span class="k">To the basket</span><span class="gv sm">${G.far(d)}</span><span class="acc">You're not at this hole yet.</span></div>`
             : `<div class="gps-main"><span class="k">To the basket</span><span class="gv">${G.short(d)}<small>${u}</small></span>${accLine(f)}</div>`;
         } else {
-          main = `<div class="gps-main"><span class="k">To the basket</span><span class="gv dim">&ndash;</span><span class="acc">${live.err === "denied" ? "Location is off for this site. Turn it on in your browser settings to see distances." : live.err ? "Can't get a GPS fix right now." : "Finding you"}</span></div>`;
+          main = `<div class="gps-main"><span class="k">To the basket</span><span class="gv dim">n/a</span><span class="acc">${live.err === "denied" ? "Location is off for this site. Turn it on in your browser settings to see distances." : live.err ? "Can't get a GPS fix right now." : "Finding you"}</span></div>`;
         }
       }
       main += `<div class="gps-act"><button type="button" class="btn onpine" data-g="measure">Measure a throw</button></div>`;
@@ -1170,6 +1172,9 @@
     : near.err === "nogps" ? "Your phone couldn't find its location. Try again outside, or search for a town on Courses."
     : "Couldn't reach the course map. Check your signal and try again.";
   const nearList = () => (db.near ? db.near.ids.map(id => db.courses[id]).filter(Boolean) : []);
+  // Real satellite photos of the course. Follows the Photo / Map choice on the course page.
+  const hasPhoto = c => !!(c && c.ll && db.settings.sat !== false);
+  const heroPhoto = c => `<div class="mos" style="width:512px;height:512px">${G.mosaic(c.ll, 256, innerWidth <= 700 ? 700 : 0)}</div>`;
   function renderNearHero() {
     const el = $("#nearHero"); if (!el) return;
     const list = nearList(), fresh = db.near && Date.now() - new Date(db.near.at) < NEAR_FRESH;
@@ -1202,6 +1207,11 @@
       const a = arcEl; setTimeout(() => a.classList.add("still"), 2400);
     }
     if (arcEl) arcEl.hidden = !!near.busy;
+    // The photo is kept between redraws too, so it never blinks.
+    const top = !near.busy && db.near && fresh && list.length ? list[0] : null;
+    let ph = el.querySelector(".hero-ph");
+    if (ph && (!hasPhoto(top) || ph.dataset.id !== top.id)) { ph.remove(); ph = null; }
+    if (!ph && hasPhoto(top)) el.insertAdjacentHTML("afterbegin", `<div class="hero-ph" data-id="${esc(top.id)}" aria-hidden="true">${heroPhoto(top)}</div>`);
   }
   $("#nearHero").addEventListener("click", e => {
     if (e.target.closest("[data-near]")) { findNear(); return; }
@@ -1217,6 +1227,7 @@
     const [num, unit] = a ? a.split(" ") : ["", ""];
     return `<li class="crow">
       <a href="#course/${encodeURIComponent(c.id)}">
+        <span class="cp" aria-hidden="true">${hasPhoto(c) ? `<span class="mos">${G.mosaic(c.ll, 40, 0)}</span>` : ""}</span>
         <span class="cn">${esc(c.name)}</span>
         <span class="cm">${[n && n + " holes", p && "par " + p, roundsAt(c).length && roundsAt(c).length + " played"].filter(Boolean).join(", ") || "Holes not mapped yet"}</span>
         ${a ? `<span class="cd">${num}<small>${unit}</small></span>` : ""}
@@ -1249,6 +1260,8 @@
     $("#coursesSub").textContent = cs.ids ? (/^Near /.test(cs.label) ? `${n} course${n === 1 ? "" : "s"} near ${cs.label.slice(5)}.` : `${n} course${n === 1 ? "" : "s"} found.`) : db.near ? `${n} course${n === 1 ? "" : "s"} within 25 miles.` : "Every mapped course near you, free.";
   }
   $("#courseList2").addEventListener("click", e => {
+    const row = e.target.closest(".crow a");
+    if (row) { document.querySelectorAll(".cp").forEach(n => { n.style.viewTransitionName = ""; }); const p = row.querySelector(".cp"); if (p) p.style.viewTransitionName = "coursephoto"; }
     const f = e.target.closest("[data-fav]");
     if (f) { const id = f.dataset.fav; db.favs = db.favs.includes(id) ? db.favs.filter(x => x !== id) : [id, ...db.favs]; save(); renderCourses(); return; }
     if (e.target.closest("[data-near]")) { cs.ids = null; findNear(); return; }
@@ -1293,10 +1306,11 @@
     const n = holeCount(c), p = parOf(c), fav = db.favs.includes(c.id);
     const ios = /iPhone|iPad|Mac/.test(navigator.userAgent);
     const dir = c.ll ? (ios ? `https://maps.apple.com/?daddr=${c.ll[0]},${c.ll[1]}` : `https://www.google.com/maps/dir/?api=1&destination=${c.ll[0]},${c.ll[1]}`) : "";
-    const facts = [[n || "–", "Holes"], [p || "–", "Par"], [awayTxt(c) || "–", "Away"], [best ? fmtPar(toPar(best, me)) : "–", "Your best"]];
+    const facts = [[n || "n/a", "Holes"], [p || "n/a", "Par"], [awayTxt(c) || "n/a", "Away"], [best ? fmtPar(toPar(best, me)) : "n/a", "Your best"]];
     const info = [c.fee === "yes" ? "Costs money to play" : c.fee === "no" ? "Free to play" : "", c.access === "private" ? "Private" : c.access === "customers" ? "Customers only" : "", c.lit === "yes" ? "Lit at night" : "", c.operator ? "Run by " + c.operator : ""].filter(Boolean);
     $("#courseDetail").innerHTML = `
       <div class="band">
+        ${hasPhoto(c) ? `<div class="hero-ph" aria-hidden="true">${heroPhoto(c)}</div>` : ""}
         <div class="band-in">
           <a class="back light" href="#courses">&larr; Courses</a>
           <h1 class="hname">${esc(c.name)}</h1>
@@ -1350,7 +1364,7 @@
     if (!hs.length) { el.innerHTML = lay + `<p class="none">This course's holes aren't mapped yet. Lay them out on the photo from home, or set each tee and basket as you play.</p>`; return; }
     const u = G.shortU();
     el.innerHTML = lay + `<h2 class="sect">Holes</h2><div class="tablewrap"><table class="htable"><thead><tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col" class="r">Length</th></tr></thead><tbody>
-      ${hs.map(h => `<tr><th scope="row">${h.n}</th><td>${h.par || "–"}</td><td class="r">${h.len ? G.short(h.len) + " " + u : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+      ${hs.map(h => `<tr><th scope="row">${h.n}</th><td>${h.par || "n/a"}</td><td class="r">${h.len ? G.short(h.len) + " " + u : "n/a"}</td></tr>`).join("")}</tbody></table></div>`;
   }
   $("#courseDetail").addEventListener("click", e => {
     const id = decodeURIComponent((location.hash.split("/")[1] || "")), c = db.courses[id]; if (!c) return;
