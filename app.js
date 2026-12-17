@@ -586,7 +586,7 @@
     const c = r.courseId && db.courses[r.courseId];
     $("#roundDetail").innerHTML = `
       <div class="band"><div class="band-in">
-        <a class="back light" href="#rounds">&larr; Rounds</a>
+        <a class="back light" href="#rounds" aria-label="Back to Rounds">&larr;</a>
         <h1 class="hname">${c ? `<a href="#course/${encodeURIComponent(c.id)}">${esc(r.course)}</a>` : esc(r.course)}</h1>
         <p class="facts">${r.layout ? esc(r.layout) + ", " : ""}${dayStr(r.start)}${r.source === "udisc" ? ", brought over from UDisc" : ""}</p>
       </div></div>
@@ -1312,7 +1312,7 @@
       <div class="band">
         ${hasPhoto(c) ? `<div class="hero-ph" aria-hidden="true">${heroPhoto(c)}</div>` : ""}
         <div class="band-in">
-          <a class="back light" href="#courses">&larr; Courses</a>
+          <a class="back light" href="#courses" aria-label="Back to Courses">&larr;</a>
           <h1 class="hname">${esc(c.name)}</h1>
           <dl class="facts4">${facts.map(([v, k]) => `<div><dt>${k}</dt><dd>${esc(String(v)).replace(/ (ft|m|mi|km)$/, "<small>$1</small>")}</dd></div>`).join("")}</dl>
           <div class="acts">
