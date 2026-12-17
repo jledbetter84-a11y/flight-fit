@@ -946,3 +946,5 @@ body.laying main { padding-bottom: 0; }
 .recs .card:not(:first-child) .by { grid-column: 1 / 3; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recs .card:not(:first-child) .dist { grid-column: 2; grid-row: 1; align-self: end; }
 .recs .card:not(:first-child) .meta .btn { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+.recs .card:not(:first-child) .by { grid-column: 1 / -1; white-space: normal; overflow: visible; text-overflow: clip; }
+.recs .card:not(:first-child) .meta .btn { grid-row: 1; }
