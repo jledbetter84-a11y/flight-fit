@@ -9,6 +9,11 @@ await p.click('[data-near]'); await p.waitForSelector('a.btn.onpine[href^="#cour
 await p.click('a.btn.onpine[href^="#course/"]'); await p.waitForTimeout(4000);
 await p.screenshot({ path: 'shots/course-4s.png' });
 await p.waitForTimeout(20000); await p.screenshot({ path: 'shots/course-24s.png' });
+await p.click('#cLay'); await p.waitForTimeout(1500);
+const box = await (await p.$('#cmap')).boundingBox();
+const tap = async (fx, fy) => { await p.mouse.click(box.x + box.width * fx, box.y + box.height * fy); await p.waitForTimeout(500); };
+await tap(.42, .72); await tap(.5, .38); await p.waitForTimeout(3000); await p.screenshot({ path: 'shots/lay.png' });
+await p.click('#layBar [data-l=done]'); await p.waitForTimeout(800);
 await p.click('#cPlay'); await p.waitForTimeout(1500);
 await p.fill('#newPlayer', 'John'); await p.click('#addPlayer');
 await p.click('#setupForm button[type=submit]'); await p.waitForTimeout(3000);
