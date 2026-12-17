@@ -882,6 +882,21 @@
 
   // One hole of a round: the mapped hole plus any fixes made on this phone.
   const pathLen = p => p.slice(1).reduce((a, q, i) => a + G.dist(p[i], q), 0);
+  // Fetch every hole's photo ahead of time, two at a time, so each hole shows its sharp photo when you get there.
+  const satDone = new Set();
+  let satQ = [], satBusy = 0;
+  function prefetchSat(r) {
+    const n = r.pars.length;
+    // The hole on screen fetches its own photo; queue the rest in playing order from here.
+    for (let i = 1; i < n; i++) { const u = G.satUrls(holeGeo(r, (ui.hole + i) % n))[0]; if (u && !satDone.has(u)) { satDone.add(u); satQ.push(u); } }
+    pumpSat();
+  }
+  function pumpSat() {
+    while (satBusy < 2 && satQ.length) {
+      const u = satQ.shift(); satBusy++;
+      const im = new Image(); im.onload = im.onerror = () => { satBusy--; pumpSat(); }; im.src = u;
+    }
+  }
   function holeGeo(r, h) {
     const c = r.courseId && db.courses[r.courseId];
     const base = c && c.map ? c.map.holes.find(x => x.n === h + 1) : null;
@@ -937,11 +952,13 @@
     $("#lenBox").innerHTML = g && g.len ? `<span class="k">Length</span><span class="lv">${G.short(g.len)}<small>${u}</small></span>` : "";
     const drawn = !!(g && g.tee && g.basket);
     $("#holeMap").hidden = !drawn;
-    const hm = $("#holeMap"), oldImg = hm.querySelector("image.sat");
+    const hm = $("#holeMap"), oldG = hm.querySelector("g.satg");
     hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 230, db.settings.sat !== false) : "";
     // Keep the photo that's already on screen when only your dot moved, so it doesn't blink on every GPS update.
-    const newImg = hm.querySelector("image.sat");
-    if (oldImg && newImg && oldImg.getAttribute("href") === newImg.getAttribute("href")) { oldImg.setAttribute("transform", newImg.getAttribute("transform")); newImg.replaceWith(oldImg); }
+    const newG = hm.querySelector("g.satg");
+    if (oldG && newG && oldG.dataset.k === newG.dataset.k) { oldG.setAttribute("transform", newG.getAttribute("transform")); newG.replaceWith(oldG); }
+    else if (newG) { const im = newG.querySelector("image.sat"); im.addEventListener("load", () => im.classList.add("on"), { once: true }); }
+    if (drawn && db.settings.sat !== false) prefetchSat(r);
     const key = r.id + ":" + ui.hole;
     if (drawn && ui.drawn !== key) { ui.drawn = key; ui.drawT = performance.now(); }
     // GPS updates redraw the map, so pick the drawing up where it was rather than restarting or dropping it.

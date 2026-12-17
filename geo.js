@@ -227,16 +227,46 @@
   function satImage(w, s, e, n, pw, ph) {
     return `${SAT}?bbox=${w.toFixed(6)},${s.toFixed(6)},${e.toFixed(6)},${n.toFixed(6)}&bboxSR=4326&imageSR=4326&size=${pw},${ph}&format=jpg&f=image`;
   }
-  // A Leaflet layer that asks the same service for each 256 px tile (at double size, for sharp phone screens).
+  // The same photos, pre-cut into tiles: soft at close range, but they come back in a fraction of a second.
+  const TILES = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
+  const TZ = 16;
+  // Map layer: quick tiles everywhere, with the sharp photo laid over them once you zoom in close.
   function satLayer(L) {
     const R = 20037508.342789244;
-    const T = L.TileLayer.extend({
+    const Sharp = L.TileLayer.extend({
       getTileUrl(c) {
         const sz = 2 * R / Math.pow(2, c.z), x0 = -R + c.x * sz, y1 = R - c.y * sz;
         return `${SAT}?bbox=${x0.toFixed(2)},${(y1 - sz).toFixed(2)},${(x0 + sz).toFixed(2)},${y1.toFixed(2)}&bboxSR=3857&imageSR=3857&size=512,512&format=jpg&f=image`;
       }
     });
-    return new T("", { maxZoom: 20, minZoom: 12, tileSize: 256, attribution: SAT_CREDIT, className: "satlayer" });
+    return L.layerGroup([
+      L.tileLayer(TILES, { maxNativeZoom: TZ, maxZoom: 20, attribution: SAT_CREDIT, className: "satlayer" }),
+      new Sharp("", { minZoom: 17, maxZoom: 20, tileSize: 256, className: "satlayer sharp" })
+    ]);
+  }
+  const tileX = (lon, z) => (lon + 180) / 360 * Math.pow(2, z);
+  const tileY = (lat, z) => { const r = rad(lat); return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z); };
+  const tileLon = (x, z) => x / Math.pow(2, z) * 360 - 180;
+  const tileLat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / Math.pow(2, z)))) * 180 / Math.PI;
+  // The area of photo for one hole: the whole hole with a wide margin, so the address doesn't change while you play it.
+  function satBox(h) {
+    const pts = h.path || [h.tee, h.basket];
+    const lat0 = h.tee[0], KX = Math.cos(rad(lat0)) * 111320, KY = 110540;
+    const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+    const len = Math.max(dist(h.tee, h.basket), 60), m = Math.max(90, len * 0.9);
+    const S = Math.min(...la) - m / KY, N = Math.max(...la) + m / KY, W = Math.min(...lo) - m / KX, E = Math.max(...lo) + m / KX;
+    const mw = (E - W) * KX, mh = (N - S) * KY, px = Math.min(1600, Math.round(Math.max(mw, mh) * 2.4));
+    const pw = Math.round(mw >= mh ? px : px * mw / mh), ph = Math.round(mh >= mw ? px : px * mh / mw);
+    return { S, N, W, E, mw, mh, url: satImage(W, S, E, N, pw, ph) };
+  }
+  // Every address a hole's photo uses, so the app can fetch them ahead of time.
+  function satUrls(h) {
+    if (!h || !h.tee || !h.basket) return [];
+    const B = satBox(h), out = [B.url];
+    for (let x = Math.floor(tileX(B.W, TZ)); x <= Math.floor(tileX(B.E, TZ)); x++)
+      for (let y = Math.floor(tileY(B.N, TZ)); y <= Math.floor(tileY(B.S, TZ)); y++)
+        out.push(TILES.replace("{z}", TZ).replace("{y}", y).replace("{x}", x));
+    return out;
   }
 
   function holeSVG(h, me, w = 320, hgt = 200, sat = false) {
@@ -264,17 +294,18 @@
     if (near) { const [mx, my] = toS(proj(me)); meDot = `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" class="me-halo"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" class="me"/>`; }
     let photo = "";
     if (sat) {
-      // The photo covers the hole with a wide margin and doesn't depend on where you stand,
-      // so its address stays the same for the whole hole and the phone fetches it once.
-      const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
-      const len = Math.max(dist(h.tee, h.basket), 60), m = Math.max(90, len * 0.9);
-      const S = Math.min(...la) - m / KY, N = Math.max(...la) + m / KY, W = Math.min(...lo) - m / KX, E = Math.max(...lo) + m / KX;
-      const mw = (E - W) * KX, mh = (N - S) * KY, px = Math.min(1600, Math.round(Math.max(mw, mh) * 2.4));
-      const pw = Math.round(mw >= mh ? px : px * mw / mh), ph = Math.round(mh >= mw ? px : px * mh / mw);
-      // Map local meters (east, south) onto the rotated screen.
+      const B = satBox(h), loc = (lon, lat) => [(lon - lon0) * KX, -(lat - lat0) * KY];
+      // Quick tiles first, the sharp photo on top once it arrives. Both are placed in local meters (east, south).
+      let tiles = "";
+      for (let x = Math.floor(tileX(B.W, TZ)); x <= Math.floor(tileX(B.E, TZ)); x++)
+        for (let y = Math.floor(tileY(B.N, TZ)); y <= Math.floor(tileY(B.S, TZ)); y++) {
+          const [x0, y0] = loc(tileLon(x, TZ), tileLat(y, TZ)), [x1, y1] = loc(tileLon(x + 1, TZ), tileLat(y + 1, TZ));
+          tiles += `<image class="satlo" href="${TILES.replace("{z}", TZ).replace("{y}", y).replace("{x}", x)}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1 - x0 + .6).toFixed(1)}" height="${(y1 - y0 + .6).toFixed(1)}" preserveAspectRatio="none"/>`;
+        }
+      const [sx, sy] = loc(B.W, B.N);
       const cb = Math.cos(b), sb = Math.sin(b);
       const mx = [scale * cb, -scale * sb, scale * sb, scale * cb, w / 2 - cx * scale, hgt / 2 + cy * scale].map(v => v.toFixed(4)).join(" ");
-      photo = `<rect width="${w}" height="${hgt}" class="satbg"/><image class="sat" href="${satImage(W, S, E, N, pw, ph)}" x="${((W - lon0) * KX).toFixed(1)}" y="${(-(N - lat0) * KY).toFixed(1)}" width="${mw.toFixed(1)}" height="${mh.toFixed(1)}" preserveAspectRatio="none" transform="matrix(${mx})"/><rect width="${w}" height="${hgt}" class="satshade"/>`;
+      photo = `<rect width="${w}" height="${hgt}" class="satbg"/><g class="satg" data-k="${B.url}" transform="matrix(${mx})">${tiles}<image class="sat" href="${B.url}" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${B.mw.toFixed(1)}" height="${B.mh.toFixed(1)}" preserveAspectRatio="none"/></g><rect width="${w}" height="${hgt}" class="satshade"/>`;
     }
     return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg${sat ? " withsat" : ""}" role="img" aria-label="Hole map from tee to basket">
       ${photo}<path d="${d}" class="fw" pathLength="1"/><path d="${d}" class="fwline"/>
@@ -283,5 +314,5 @@
       ${meDot}${sat ? `<text x="${w - 8}" y="${hgt - 8}" class="satcredit" text-anchor="end">${SAT_CREDIT}</text>` : ""}</svg>`;
   }
 
-  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, satLayer, SAT_CREDIT };
+  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, satLayer, satUrls, SAT_CREDIT };
 })();

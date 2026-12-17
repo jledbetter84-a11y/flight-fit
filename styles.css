@@ -754,3 +754,6 @@ body.laying #cHoles, body.laying .cinfo, body.laying #courseDetail .fine, body.l
 .mk-lay.tee span { border-radius: 6px; background: #1d3a2c; border: 2px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .45); }
 .mk-lay.basket span { border-radius: 50%; background: #ff6a2b; border: 3px solid #fff; font-size: 15px; box-shadow: 0 2px 8px rgb(0 0 0 / .45); }
 .mk-lay.bend { border-radius: 50%; background: #fff; border: 3px solid #ff6a2b; box-shadow: 0 1px 6px rgb(0 0 0 / .45); }
+.holesvg image.sat { opacity: 0; transition: opacity .6s ease; }
+.holesvg image.sat.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .holesvg image.sat { transition: none; } }
