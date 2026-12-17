@@ -8,8 +8,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           curl -sI -H 'Origin: https://jledbetter84-a11y.github.io' https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/16/25900/17480 | grep -i 'access-control\|content-type\|HTTP'
-          sleep 60
-          mkdir -p shots && cd t && npm init -y >/dev/null && npm i playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1 && cd .. && cp t/real.mjs t/r.mjs && node t/r.mjs
+          true
+          mkdir -p shots && cd t && npm init -y >/dev/null && npm i playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1 && cd .. && cp t/real.mjs t/r.mjs && node t/r.mjs
       - if: always()
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
