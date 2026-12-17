@@ -1,4 +1,4 @@
-# Graph Report - flight-fit  (2026-12-16)
+# Graph Report - flight-fit  (2026-12-17)
 
 ## Corpus Check
 - 457 files · ~35,801 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bd724e6a`
+- Built from commit: `23e8ae35`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,15 +47,15 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `p()` --indirect_call--> `e()`  [INFERRED]
-  flight-fit/vendor/leaflet.js → flight-fit/vendor/leaflet.js  _Bridges community 9 → community 8_
+  vendor/leaflet.js → vendor/leaflet.js  _Bridges community 9 → community 8_
 - `renderCourse()` --calls--> `drawCourseMap()`  [EXTRACTED]
-  flight-fit/app.js → flight-fit/app.js  _Bridges community 1 → community 7_
+  app.js → app.js  _Bridges community 1 → community 7_
 - `e()` --calls--> `i()`  [EXTRACTED]
-  flight-fit/vendor/leaflet.js → flight-fit/vendor/leaflet.js  _Bridges community 10 → community 8_
+  vendor/leaflet.js → vendor/leaflet.js  _Bridges community 10 → community 8_
 - `z()` --calls--> `W()`  [EXTRACTED]
-  flight-fit/vendor/leaflet.js → flight-fit/vendor/leaflet.js  _Bridges community 10 → community 13_
+  vendor/leaflet.js → vendor/leaflet.js  _Bridges community 10 → community 13_
 - `m()` --calls--> `F()`  [EXTRACTED]
-  flight-fit/vendor/leaflet.js → flight-fit/vendor/leaflet.js  _Bridges community 8 → community 13_
+  vendor/leaflet.js → vendor/leaflet.js  _Bridges community 8 → community 13_
 
 ## Import Cycles
 - None detected.
