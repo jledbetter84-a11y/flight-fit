@@ -7,7 +7,7 @@
   const blank = () => ({ v: 1, players: [], layouts: {}, rounds: [], active: null, lastPlayers: [], settings: { units: "ft", wake: true }, courses: {}, favs: [], near: null, throws: [] });
   let db;
   try { db = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "null") || {}); } catch (e) { db = blank(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("Couldn't save. Your phone may be out of space."); } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("Couldn’t save. Your phone may be out of space."); } };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   db.settings = Object.assign({ units: "ft", wake: true }, db.settings || {});
   ["courses"].forEach(k => { if (!db[k] || typeof db[k] !== "object") db[k] = {}; });
@@ -483,7 +483,7 @@
     const courses = [...new Set(list.map(r => r.course))].sort();
     if (ui.filterCourse && !courses.includes(ui.filterCourse)) ui.filterCourse = "";
     if (ui.filterCourse) list = list.filter(r => r.course === ui.filterCourse);
-    $("#roundsSub").textContent = all.length ? `${all.length} round${all.length === 1 ? "" : "s"} saved. No limit, ever.` : "Finished rounds land here. There's no limit on how many you keep.";
+    $("#roundsSub").textContent = all.length ? `${all.length} round${all.length === 1 ? "" : "s"} saved. No limit, ever.` : "Finished rounds land here. There’s no limit on how many you keep.";
 
     // Stats for the chosen player
     if (me && list.length) {
@@ -582,7 +582,7 @@
 
   function renderRoundDetail(id) {
     const r = db.rounds.find(x => x.id === id);
-    if (!r) { $("#roundDetail").innerHTML = `<div class="col"><a class="back" href="#rounds">&larr; Rounds</a><p class="none">That round isn't here anymore.</p></div>`; return; }
+    if (!r) { $("#roundDetail").innerHTML = `<div class="col"><a class="back" href="#rounds">&larr; Rounds</a><p class="none">That round isn’t here anymore.</p></div>`; return; }
     const c = r.courseId && db.courses[r.courseId];
     $("#roundDetail").innerHTML = `
       <div class="band"><div class="band-in">
@@ -593,7 +593,7 @@
       <div class="col">
         ${podium(r)}
         <div class="sheet flush"><div class="tablewrap">${cardTable(r)}</div></div>
-        ${r.parsGuessed ? `<p class="hint">UDisc's file didn't include hole pars for this round, so each hole shows par 3. The totals use UDisc's own score against par.</p>` : ""}
+        ${r.parsGuessed ? `<p class="hint">UDisc’s file didn’t include hole pars for this round, so each hole shows par 3. The totals use UDisc’s own score against par.</p>` : ""}
         ${statsTable(r)}
         <label class="lbl notelbl" for="roundNote">Notes</label>
         <textarea id="roundNote" class="input note" rows="3" placeholder="Wind, new disc, who you played with">${esc(r.note || "")}</textarea>
@@ -689,7 +689,7 @@
   async function shareRound(r) {
     toast("Making your picture");
     const blob = await roundImage(r);
-    if (!blob) { toast("Couldn't make the picture on this phone."); return; }
+    if (!blob) { toast("Couldn’t make the picture on this phone."); return; }
     const name = `${r.course.replace(/[^\w]+/g, "-").toLowerCase()}-${r.start.slice(0, 10)}.png`;
     const file = new File([blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
@@ -765,11 +765,11 @@
     try {
       const data = JSON.parse(await f.text());
       if (data.app !== "pine-and-chain" || !data.db || !Array.isArray(data.db.rounds)) throw new Error("not ours");
-      if (!(await ask(`Replace what's on this phone with the backup from ${dateStr(data.saved)}? It has ${data.db.rounds.length} rounds.`, "Replace", true))) return;
+      if (!(await ask(`Replace what’s on this phone with the backup from ${dateStr(data.saved)}? It has ${data.db.rounds.length} rounds.`, "Replace", true))) return;
       db = Object.assign(blank(), data.db); save();
       if (data.bag) localStorage.setItem("flightfit.v1", JSON.stringify(data.bag));
       toast("Backup restored."); renderRounds();
-    } catch (err) { toast("That file isn't a Pine & Chain backup."); }
+    } catch (err) { toast("That file isn’t a Pine & Chain backup."); }
   });
 
   // ---------- UDisc import ----------
@@ -829,7 +829,7 @@
       if (parRow) round.pars = Array.from({ length: holes }, (_, h) => { const hc = holeCols.find(x => x[0] === h); return (hc && num(parRow[hc[1]])) || 3; });
       else {
         round.pars = Array(holes).fill(3); round.parsGuessed = true;
-        // Without a par row, UDisc's Total minus +/- gives the layout's par total.
+        // Without a par row, UDisc’s Total minus +/- gives the layout’s par total.
         const pr = players.find(r => cT >= 0 && cPM >= 0 && r[cT] !== "" && r[cPM] !== "" && !isNaN(+r[cT]) && !isNaN(+String(r[cPM]).replace("E", "0")));
         if (pr) round.parTotal = +pr[cT] - +String(pr[cPM]).replace(/^E$/i, "0");
       }
@@ -854,7 +854,7 @@
       toast(added ? `Brought in ${added} round${added === 1 ? "" : "s"}${skipped ? `, skipped ${skipped} already here` : ""}.` : skipped ? "Those rounds are already here." : "No rounds found in that file.");
       renderRounds();
     } catch (err) {
-      toast("That doesn't look like a UDisc rounds file.");
+      toast("That doesn’t look like a UDisc rounds file.");
     }
   });
 
@@ -884,7 +884,7 @@
 
   // One hole of a round: the mapped hole plus any fixes made on this phone.
   const pathLen = p => p.slice(1).reduce((a, q, i) => a + G.dist(p[i], q), 0);
-  // Fetch every hole's photo ahead of time, two at a time, so each hole shows its sharp photo when you get there.
+  // Fetch every hole’s photo ahead of time, two at a time, so each hole shows its sharp photo when you get there.
   const satDone = new Set();
   let satQ = [], satBusy = 0;
   function prefetchSat(r) {
@@ -902,7 +902,7 @@
   function holeGeo(r, h) {
     const c = r.courseId && db.courses[r.courseId];
     const base = c && c.map ? c.map.holes.find(x => x.n === h + 1) : null;
-    // A named layout's own pins first, then the course's main layout from the course page.
+    // A named layout’s own pins first, then the course’s main layout from the course page.
     const fix = (db.pins[lk(r.course, r.layout)] || {})[h] || (r.layout ? (db.pins[lk(r.course, "")] || {})[h] : null) || {};
     if (!base && !fix.tee && !fix.basket) return null;
     const g = Object.assign({ n: h + 1 }, base || {});
@@ -963,8 +963,8 @@
     const hm = $("#holeMap"), oldG = hm.querySelector("g.satg");
     hm.hidden = !drawn && !spot;
     hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 196, db.settings.sat !== false)
-      : spot ? G.areaSVG(spot, me, 340, 196) + `<div class="nolay"><p>Hole ${ui.hole + 1} isn't laid out yet.</p><button type="button" class="btn onpine" id="layHere">Lay out hole ${ui.hole + 1}</button></div>` : "";
-    // Keep the photo that's already on screen when only your dot moved, so it doesn't blink on every GPS update.
+      : spot ? G.areaSVG(spot, me, 340, 196) + `<div class="nolay"><p>Hole ${ui.hole + 1} isn’t laid out yet.</p><button type="button" class="btn onpine" id="layHere">Lay out hole ${ui.hole + 1}</button></div>` : "";
+    // Keep the photo that’s already on screen when only your dot moved, so it doesn’t blink on every GPS update.
     const newG = hm.querySelector("g.satg");
     if (oldG && newG && oldG.dataset.k === newG.dataset.k) { if (newG.hasAttribute("transform")) oldG.setAttribute("transform", newG.getAttribute("transform")); newG.replaceWith(oldG); }
     else if (newG) { const im = newG.querySelector("image.sat"); im.addEventListener("load", () => im.classList.add("on"), { once: true }); }
@@ -986,16 +986,16 @@
         if (me) {
           const d = G.dist(me, g.basket);
           main = d > 1500
-            ? `<div class="gps-main"><span class="k">To the basket</span><span class="gv sm">${G.far(d)}</span><span class="acc">You're not at this hole yet.</span></div>`
+            ? `<div class="gps-main"><span class="k">To the basket</span><span class="gv sm">${G.far(d)}</span><span class="acc">You’re not at this hole yet.</span></div>`
             : `<div class="gps-main"><span class="k">To the basket</span><span class="gv">${G.short(d)}<small>${u}</small></span>${accLine(f)}</div>`;
         } else {
-          main = `<div class="gps-main"><span class="k">To the basket</span><span class="gv dim">n/a</span><span class="acc">${live.err === "denied" ? "Location is off for this site. Turn it on in your browser settings to see distances." : live.err ? "Can't get a GPS fix right now." : "Finding you"}</span></div>`;
+          main = `<div class="gps-main"><span class="k">To the basket</span><span class="gv dim">n/a</span><span class="acc">${live.err === "denied" ? "Location is off for this site. Turn it on in your browser settings to see distances." : live.err ? "Can’t get a GPS fix right now." : "Finding you"}</span></div>`;
         }
       }
       main += `<div class="gps-act"><button type="button" class="btn onpine" data-g="measure">Measure a throw</button></div>`;
     }
     $("#gps").innerHTML = main;
-    $("#fixPins").textContent = g ? "Fix this hole's tee or basket" : "Map this hole's tee and basket";
+    $("#fixPins").textContent = g ? "Fix this hole’s tee or basket" : "Map this hole’s tee and basket";
     renderTeeSign();
   }
 
@@ -1036,7 +1036,7 @@
     const url = signs.get(key);
     el.innerHTML = url
       ? `<button type="button" class="signthumb" data-sign="view" aria-label="Open the tee sign for hole ${ui.hole + 1}"><img src="${url}" alt=""><span>Tee sign</span></button>`
-      : `<button type="button" class="signadd" data-sign="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap this hole's tee sign</button>`;
+      : `<button type="button" class="signadd" data-sign="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap this hole’s tee sign</button>`;
   }
   $("#teeSign").addEventListener("click", e => {
     const b = e.target.closest("[data-sign]"); if (!b) return;
@@ -1054,7 +1054,7 @@
       signs.set(key, URL.createObjectURL(blob));
       renderTeeSign(); if (sheetKind === "sign") openSignView();
       toast(`Tee sign saved for hole ${h + 1}.`); feel(1);
-    } catch (err) { toast("Couldn't save that photo. Try again."); }
+    } catch (err) { toast("Couldn’t save that photo. Try again."); }
   });
   function openSignView() {
     const r = active(); if (!r) return;
@@ -1098,10 +1098,10 @@
     if (k === "cancel") { live.measure = null; renderSign(); }
     if (k === "mark" && live.measure && live.fix) {
       const m = G.dist(live.measure.from, live.fix.ll);
-      if (m < 3) { toast("That's less than 10 feet. Walk to where the disc landed first."); return; }
+      if (m < 3) { toast("That’s less than 10 feet. Walk to where the disc landed first."); return; }
       db.throws.unshift({ id: uid(), m: Math.round(m * 10) / 10, at: new Date().toISOString(), course: r ? r.course : "", hole: ui.hole + 1, acc: Math.round(Math.max(live.measure.acc || 0, live.fix.acc || 0)) });
       live.measure = null; save(); renderSign();
-      toast(`Saved a ${G.short(m)} ${G.shortU()} throw. It's in your bag.`);
+      toast(`Saved a ${G.short(m)} ${G.shortU()} throw. It’s in your bag.`);
     }
   });
 
@@ -1169,8 +1169,8 @@
     near.busy = false; renderNearHero(); if (document.body.dataset.view === "courses") renderCourses();
   }
   const nearErr = () => near.err === "denied" ? "Location is off for this site. You can turn it on in your browser settings, or search for a town on Courses."
-    : near.err === "nogps" ? "Your phone couldn't find its location. Try again outside, or search for a town on Courses."
-    : "Couldn't reach the course map. Check your signal and try again.";
+    : near.err === "nogps" ? "Your phone couldn’t find its location. Try again outside, or search for a town on Courses."
+    : "Couldn’t reach the course map. Check your signal and try again.";
   const nearList = () => (db.near ? db.near.ids.map(id => db.courses[id]).filter(Boolean) : []);
   // Real satellite photos of the course. Follows the Photo / Map choice on the course page.
   const hasPhoto = c => !!(c && c.ll && db.settings.sat !== false);
@@ -1189,7 +1189,7 @@
     } else if (db.near && fresh && !list.length) {
       html = `<h1 class="hname">No mapped courses close by</h1><p class="facts">Nothing within 25 miles is on the shared map yet. Type your course below, or search a town on Courses.</p>`;
     } else {
-      html = `<h1 class="hname">Find the course you're at</h1>
+      html = `<h1 class="hname">Find the course you’re at</h1>
         <p class="facts">${near.err ? nearErr() : "Pine & Chain checks your location once to list the disc golf courses near you. You can also type a course below."}</p>
         <div class="acts"><button type="button" class="btn accent" data-near>Find courses near me</button></div>`;
     }
@@ -1251,10 +1251,10 @@
         body += `<div class="secth"><h2 class="sect">Near you</h2><button type="button" class="link" data-near>Refresh</button></div>`;
         body += list.length ? `<ul class="clist">${list.map(courseRow).join("")}</ul>` : `<p class="none">No mapped courses within 25 miles. Search a town to look somewhere else.</p>`;
       } else {
-        body += `<div class="empty"><p>See every disc golf course on the shared map near where you're standing.</p><button type="button" class="btn primary" data-near>Find courses near me</button></div>`;
+        body += `<div class="empty"><p>See every disc golf course on the shared map near where you’re standing.</p><button type="button" class="btn primary" data-near>Find courses near me</button></div>`;
       }
     }
-    body += `<p class="fine">Course maps come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, built by volunteers. A course with no holes shown just hasn't been mapped yet.</p>`;
+    body += `<p class="fine">Course maps come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, built by volunteers. A course with no holes shown just hasn’t been mapped yet.</p>`;
     $("#courseList2").innerHTML = body;
     const n = list.length;
     $("#coursesSub").textContent = cs.ids ? (/^Near /.test(cs.label) ? `${n} course${n === 1 ? "" : "s"} near ${cs.label.slice(5)}.` : `${n} course${n === 1 ? "" : "s"} found.`) : db.near ? `${n} course${n === 1 ? "" : "s"} within 25 miles.` : "Every mapped course near you, free.";
@@ -1273,7 +1273,7 @@
     $("#cq").blur();
     cs.busy = true; cs.err = null; renderCourses();
     try {
-      // A course name already on this phone's list comes up at once, with no network.
+      // A course name already on this phone’s list comes up at once, with no network.
       const named = await G.byName(q), from = here();
       if (named.length) {
         if (from) named.sort((a, b) => G.dist(from, a.ll) - G.dist(from, b.ll));
@@ -1290,7 +1290,7 @@
         cs.label = isCourse ? "Search results" : "Near " + top.short;
       }
       save();
-    } catch (err) { cs.err = err.message === "nothing" ? `Couldn't find "${q}". Try a town name or a zip code.` : "Couldn't reach the course map. Check your signal and try again."; cs.ids = null; }
+    } catch (err) { cs.err = err.message === "nothing" ? `Couldn’t find "${q}". Try a town name or a zip code.` : "Couldn’t reach the course map. Check your signal and try again."; cs.ids = null; }
     cs.busy = false; renderCourses();
   });
 
@@ -1299,7 +1299,7 @@
   function renderCourse(id) {
     if (cmap) { cmap.remove(); cmap = null; }
     const c = db.courses[id];
-    if (!c) { $("#courseDetail").innerHTML = `<div class="col"><a class="back" href="#courses">&larr; Courses</a><p class="none">That course isn't saved on this phone. Find it on the Courses tab.</p></div>`; return; }
+    if (!c) { $("#courseDetail").innerHTML = `<div class="col"><a class="back" href="#courses">&larr; Courses</a><p class="none">That course isn’t saved on this phone. Find it on the Courses tab.</p></div>`; return; }
     const rs = roundsAt(c), me = mainPlayer();
     const mine = me ? rs.filter(r => r.players.includes(me) && played(r, me).length === r.pars.length) : [];
     const best = mine.length ? mine.reduce((a, r) => toPar(r, me) < toPar(a, me) ? r : a) : null;
@@ -1340,10 +1340,10 @@
     if (!c.map || Date.now() - new Date(c.map.fetched) > MAP_TTL) {
       $("#cHoles").innerHTML = `<p class="loading">Loading the holes</p><div class="busy dark" aria-hidden="true"><i></i></div>`;
       loadCourseMap(c.id).then(() => { if (location.hash === "#course/" + encodeURIComponent(c.id)) { drawCourseMap(c); renderCourseHoles(c); } })
-        .catch(() => { if (!c.map) $("#cHoles").innerHTML = `<p class="none">Couldn't load the holes. Check your signal, then open this course again.</p>`; });
+        .catch(() => { if (!c.map) $("#cHoles").innerHTML = `<p class="none">Couldn’t load the holes. Check your signal, then open this course again.</p>`; });
     }
   }
-  // Holes for a course's main layout: the shared map, with anything set on this phone laid over it.
+  // Holes for a course’s main layout: the shared map, with anything set on this phone laid over it.
   function layoutHoles(c) {
     const base = c.map ? c.map.holes : [], mine = db.pins[lk(c.name, "")] || {};
     const n = Math.max(base.reduce((m, h) => Math.max(m, h.n), 0), ...Object.keys(mine).map(k => +k + 1), 0);
@@ -1361,7 +1361,7 @@
     if (!c.map && !Object.keys(db.pins[lk(c.name, "")] || {}).length) return;
     const hs = layoutHoles(c).filter(h => h.tee || h.basket || h.par);
     const lay = `<div class="layrow"><button type="button" class="btn primary" id="cLay">${hs.length ? "Edit the hole layout" : "Lay out the holes"}</button>${hs.some(h => h.mine) ? `<button type="button" class="btn" id="cSend">Send this layout</button>` : ""}</div>`;
-    if (!hs.length) { el.innerHTML = lay + `<p class="none">This course's holes aren't mapped yet. Lay them out on the photo from home, or set each tee and basket as you play.</p>`; return; }
+    if (!hs.length) { el.innerHTML = lay + `<p class="none">This course’s holes aren’t mapped yet. Lay them out on the photo from home, or set each tee and basket as you play.</p>`; return; }
     const u = G.shortU();
     el.innerHTML = lay + `<h2 class="sect">Holes</h2><div class="tablewrap"><table class="htable"><thead><tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col" class="r">Length</th></tr></thead><tbody>
       ${hs.map(h => `<tr><th scope="row">${h.n}</th><td>${h.par || "n/a"}</td><td class="r">${h.len ? G.short(h.len) + " " + u : "n/a"}</td></tr>`).join("")}</tbody></table></div>`;
@@ -1490,7 +1490,7 @@
       </div>
       <p class="laystep">${step}</p>
       <div class="layacts">
-        <button type="button" class="btn" id="layGps" data-l="gps" ${lay.fix ? "" : "disabled"}>${!cur.tee ? "Tee is where I'm standing" : !cur.basket ? "Basket is where I'm standing" : "Bend where I'm standing"}</button>
+        <button type="button" class="btn" id="layGps" data-l="gps" ${lay.fix ? "" : "disabled"}>${!cur.tee ? "Tee is where I’m standing" : !cur.basket ? "Basket is where I’m standing" : "Bend where I’m standing"}</button>
         ${cur.mine ? `<button type="button" class="link danger" data-l="clear">Clear hole ${lay.n}</button>` : ""}
       </div>
       <div class="layrow"><button type="button" class="btn primary" data-l="${cur.tee && cur.basket && lay.n < total ? "next" : "done"}">${cur.tee && cur.basket && lay.n < total ? `Next hole` : "Done"}</button>${cur.tee && cur.basket && lay.n < total ? `<button type="button" class="btn" data-l="done">Done for now</button>` : ""}</div>`;
@@ -1516,12 +1516,12 @@
     const url = location.origin + location.pathname + "#layout=" + b64u(JSON.stringify({ v: 1, id: c.id, name: c.name, ll: c.ll, osm: c.osm, holes: c.holes, h }));
     const text = `Hole layout for ${c.name} in Pine & Chain`;
     try { if (navigator.share) { await navigator.share({ title: text, url }); return; } } catch (err) { if (err && err.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in a text to send it."); } catch (err) { toast("Couldn't copy the link on this phone."); }
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in a text to send it."); } catch (err) { toast("Couldn’t copy the link on this phone."); }
   }
   async function takeLayout(code) {
-    let d; try { d = JSON.parse(unb64u(code)); } catch (e) { toast("That layout link didn't come through whole."); return null; }
-    if (!d || !d.name || !Array.isArray(d.h) || !d.h.length) { toast("That layout link didn't come through whole."); return null; }
-    const ok = await ask(`Add the hole layout for ${d.name}? It has ${d.h.length} hole${d.h.length === 1 ? "" : "s"}, and replaces any you've set there.`, "Add layout");
+    let d; try { d = JSON.parse(unb64u(code)); } catch (e) { toast("That layout link didn’t come through whole."); return null; }
+    if (!d || !d.name || !Array.isArray(d.h) || !d.h.length) { toast("That layout link didn’t come through whole."); return null; }
+    const ok = await ask(`Add the hole layout for ${d.name}? It has ${d.h.length} hole${d.h.length === 1 ? "" : "s"}, and replaces any you’ve set there.`, "Add layout");
     if (!ok) return null;
     const okPt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? [+p[0], +p[1]] : null;
     const key = lk(String(d.name), ""), out = {};

@@ -100,7 +100,7 @@
     web: r.web || "", access: r.access || "", fee: r.fee || "", lit: r.lit || "", operator: r.operator || "", note: r.note || "",
     mapped: r.map ? r.map.length : 0
   });
-  // Courses from the built-in list within radius meters. Returns null when the list can't be read.
+  // Courses from the built-in list within radius meters. Returns null when the list can’t be read.
   async function local(ll, radius) {
     const ix = await index(); if (!ix) return null;
     const have = new Set(ix.tiles), dLat = radius / 110540, dLon = radius / (111320 * Math.cos(rad(ll[0])));
@@ -220,7 +220,7 @@
   }
 
   // ---------- Hole drawing ----------
-  // Draws a hole as SVG: fairway line from tee to basket, with the player's dot when close by.
+  // Draws a hole as SVG: fairway line from tee to basket, with the player’s dot when close by.
   // Free satellite photos: USGS National Map orthoimagery (public domain, 6 inch to 1 meter in most of the US).
   const SAT = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage";
   const SAT_CREDIT = "Imagery USGS, USDA";
@@ -248,7 +248,7 @@
   const tileY = (lat, z) => { const r = rad(lat); return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z); };
   const tileLon = (x, z) => x / Math.pow(2, z) * 360 - 180;
   const tileLat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / Math.pow(2, z)))) * 180 / Math.PI;
-  // The area of photo for one hole: the whole hole with a wide margin, so the address doesn't change while you play it.
+  // The area of photo for one hole: the whole hole with a wide margin, so the address doesn’t change while you play it.
   function satBox(h) {
     const pts = h.path || [h.tee, h.basket];
     const lat0 = h.tee[0], KX = Math.cos(rad(lat0)) * 111320, KY = 110540;
@@ -259,7 +259,7 @@
     const pw = Math.round(mw >= mh ? px : px * mw / mh), ph = Math.round(mh >= mw ? px : px * mh / mw);
     return { S, N, W, E, mw, mh, url: satImage(W, S, E, N, pw, ph) };
   }
-  // Every address a hole's photo uses, so the app can fetch them ahead of time.
+  // Every address a hole’s photo uses, so the app can fetch them ahead of time.
   function satUrls(h) {
     if (!h || !h.tee || !h.basket) return [];
     const B = satBox(h), out = [B.url];

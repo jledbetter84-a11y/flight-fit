@@ -44,7 +44,7 @@
   // ---- Flight model -------------------------------------------------------
   // Distance (ft) a thrower needs to bring a disc of speed s fully up to speed.
   const need = s => 150 + 18 * s;
-  // Disc speed the user's arm saturates.
+  // Disc speed the user’s arm saturates.
   const optSpeed = D => Math.max(1, (D - 150) / 18);
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const half = x => Math.round(x * 2) / 2;
@@ -339,7 +339,7 @@
         }
       }
       const heavy = bag.filter(d => fly(d).overkill > 3);
-      if (heavy.length) items.push(`<li class="dup"><b>More disc than you need: ${esc(heavy.map(d => d.n).join(", "))}</b><span>These need about ${fmt(need(Math.min(...heavy.map(d => d.s))))} ${u()} or more of arm. With yours, they'll fly shorter and hook ${fadeWord()} early.</span></li>`);
+      if (heavy.length) items.push(`<li class="dup"><b>More disc than you need: ${esc(heavy.map(d => d.n).join(", "))}</b><span>These need about ${fmt(need(Math.min(...heavy.map(d => d.s))))} ${u()} or more of arm. With yours, they’ll fly shorter and hook ${fadeWord()} early.</span></li>`);
       if (!gaps.length && under.length && over.length) items.unshift(`<li class="ok"><b>Well-rounded bag</b><span>Straight options at every distance, plus shots that turn both ways.</span></li>`);
     }
     $("#gaps").innerHTML = items.join("");

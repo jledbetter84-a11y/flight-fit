@@ -6,14 +6,14 @@
   const $ = s => document.querySelector(s);
   const scrollEvents = [];
 
-  // Photos fade in when they arrive, and leave the drawn contours in place when they can't.
+  // Photos fade in when they arrive, and leave the drawn contours in place when they can’t.
   document.addEventListener("load", e => {
     const i = e.target; if (!i.matches?.("img.ph, img.tl")) return;
     i.classList.add("on"); const h = i.closest(".hero-ph"); if (h) h.classList.add("ready");
   }, true);
   document.addEventListener("error", e => { const i = e.target; if (i.matches?.("img.ph, img.tl")) i.remove(); }, true);
 
-  // A critically damped spring that starts from the finger's speed. Returns a function that stops it mid-flight.
+  // A critically damped spring that starts from the finger’s speed. Returns a function that stops it mid-flight.
   function spring(from, to, v, set, done, response = .32) {
     const w = 2 * Math.PI / response, x0 = from - to, t0 = performance.now();
     let id = requestAnimationFrame(function tick(now) {
