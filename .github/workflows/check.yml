@@ -1,0 +1,12 @@
+name: check-usgs
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U="https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage"
+          curl -s -o a.jpg -w '4326 %{http_code} %{content_type} %{size_download} %{time_total}\n' "$U?bbox=-83.905,35.985,-83.900,35.990&bboxSR=4326&imageSR=4326&size=600,600&format=jpg&f=image"
+          curl -s -o b.jpg -w '3857 %{http_code} %{content_type} %{size_download} %{time_total}\n' "$U?bbox=-9340500,4298000,-9340000,4298500&bboxSR=3857&imageSR=3857&size=512,512&format=jpg&f=image"
+          curl -sI "$U?bbox=-83.905,35.985,-83.900,35.990&bboxSR=4326&imageSR=4326&size=600,600&format=jpg&f=image" | head -20
+          file a.jpg b.jpg; head -c 300 a.jpg | strings | head -5
