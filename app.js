@@ -946,7 +946,7 @@
   function accLine(f) {
     if (!f) return "";
     const c = accClass(f.acc);
-    return `<span class="acc ${c}"><i aria-hidden="true"></i>GPS accurate to ${G.short(f.acc)} ${G.shortU()}${c === "poor" ? ". Step into the open for a better fix." : ""}</span>`;
+    return `<span class="acc ${c}"><i aria-hidden="true"></i>GPS accurate to ${G.short(f.acc)}&nbsp;${G.shortU()}${c === "poor" ? ". Step into the open for a better fix." : ""}</span>`;
   }
   function renderSign() {
     const r = active(); if (!r) return;
@@ -1481,7 +1481,7 @@
     const bar = $("#layBar"); if (!bar) return;
     const total = Math.max(holeCount(lay.c) || 18, ...layoutHoles(lay.c).map(h => h.n));
     const done = layoutHoles(lay.c).filter(h => h.tee && h.basket).length;
-    const step = !cur.tee ? `Tap the photo where hole ${lay.n}'s tee pad is.` : !cur.basket ? `Now tap where hole ${lay.n}'s basket is.`
+    const step = !cur.tee ? `Tap the photo where hole ${lay.n}’s tee pad is.` : !cur.basket ? `Now tap where hole ${lay.n}’s basket is.`
       : `Drag the tee or basket to fine-tune. Tap the photo to bend the fairway around trees.`;
     bar.innerHTML = `<div class="laytop">
         <button type="button" class="pbtn" data-l="prev" aria-label="Previous hole" ${lay.n > 1 ? "" : "disabled"}>&lsaquo;</button>
