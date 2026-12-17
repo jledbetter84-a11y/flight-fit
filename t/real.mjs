@@ -7,7 +7,7 @@ p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.
 p.on('requestfailed', r => { if (/nationalmap/.test(r.url())) errs.push('FAIL ' + r.failure()?.errorText + ' ' + r.url().slice(0, 110)); });
 let ok = 0; p.on('response', r => { if (/nationalmap/.test(r.url())) { ok++; if (ok < 4) console.log('resp', r.status(), r.fromServiceWorker(), r.url().slice(0, 100)); } });
 const base = 'https://jledbetter84-a11y.github.io/flight-fit/';
-await p.goto(base + '#play'); await p.waitForTimeout(4000);
+await p.waitForTimeout(1); await p.goto(base + '#play'); await p.waitForTimeout(4000); console.log('ver:', await p.evaluate(() => fetch('sw.js').then(r => r.text()).then(t => t.match(/pc-v\\d+/)[0])));
 console.log('sw:', await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller ? 'controlled' : 'none'));
 await p.reload(); await p.waitForTimeout(4000);
 console.log('sw after reload:', await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller ? 'controlled' : 'none'));
@@ -19,6 +19,7 @@ await p.click('#cPlay'); await p.waitForTimeout(1500);
 await p.fill('#newPlayer', 'John'); await p.click('#addPlayer');
 await p.click('#setupForm button[type=submit]'); await p.waitForTimeout(6000);
 await p.screenshot({ path: 'shots/wk-hole-unmapped.png' });
-console.log('holeMap hidden:', await p.$eval('#holeMap', e => e.hidden));
+console.log('holeMap hidden:', await p.$eval('#holeMap', e => e.hidden), 'layHere:', !!await p.$('#layHere'));
+await p.waitForTimeout(25000); console.log('sharp on:', !!await p.$('#holeMap image.sat.on')); await p.screenshot({ path: 'shots/wk-hole-30s.png' });
 console.log('nationalmap responses:', ok);
 console.log('errors', JSON.stringify(errs.slice(0, 15))); await b.close();
