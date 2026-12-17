@@ -303,10 +303,11 @@
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
     const pad = sat ? 34 : 26;
-    const scale = Math.min((hgt - pad * 2) / Math.max(maxY - minY, 1), (w - pad * 2) / Math.max(maxX - minX, 1));
+    const top = sat ? 26 : 0; // room under the course name tab
+    const scale = Math.min((hgt - top - pad * 2) / Math.max(maxY - minY, 1), (w - pad * 2) / Math.max(maxX - minX, 1));
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const toS = p => [w / 2 + (p[0] - cx) * scale, hgt / 2 - (p[1] - cy) * scale];
+    const toS = p => [w / 2 + (p[0] - cx) * scale, (hgt + top) / 2 - (p[1] - cy) * scale];
     const line = pts.map(p => toS(proj(p)));
     const d = line.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
     const [tx, ty] = line[0], [bx, by] = line[line.length - 1];
@@ -324,7 +325,7 @@
         }
       const [sx, sy] = loc(B.W, B.N);
       const cb = Math.cos(b), sb = Math.sin(b);
-      const mx = [scale * cb, -scale * sb, scale * sb, scale * cb, w / 2 - cx * scale, hgt / 2 + cy * scale].map(v => v.toFixed(4)).join(" ");
+      const mx = [scale * cb, -scale * sb, scale * sb, scale * cb, w / 2 - cx * scale, (hgt + top) / 2 + cy * scale].map(v => v.toFixed(4)).join(" ");
       photo = `<rect width="${w}" height="${hgt}" class="satbg"/><g class="satg" data-k="${B.url}" transform="matrix(${mx})">${tiles}<image class="sat" href="${B.url}" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${B.mw.toFixed(1)}" height="${B.mh.toFixed(1)}" preserveAspectRatio="none"/></g><rect width="${w}" height="${hgt}" class="satshade"/>`;
     }
     return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg${sat ? " withsat" : ""}" role="img" aria-label="Hole map from tee to basket">
