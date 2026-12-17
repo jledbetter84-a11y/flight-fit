@@ -258,6 +258,7 @@
     if (ui.shown && ui.shown.id === r.id && ui.shown.h !== h) { hn.classList.remove("in-n", "in-p"); void hn.offsetWidth; hn.classList.add(h > ui.shown.h ? "in-n" : "in-p"); }
     ui.shown = { id: r.id, h };
     $("#holeOf").textContent = `of ${r.pars.length}`;
+    $("#holeMap").dataset.course = r.course || "";
     $("#parVal").textContent = par;
     $("#liveWhere").textContent = r.layout || "";
     renderBar();
