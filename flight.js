@@ -192,6 +192,7 @@
     discs.forEach((d, i) => paths.push({ d, color: colorFor(i), kind: state.focus && state.focus !== d.id ? "dim" : "" }));
     if (prev) paths.push({ d: prev, color: "var(--ink)", kind: "preview" });
     paths.sort((a, b) => (a.kind === "dim" ? -1 : 0) - (b.kind === "dim" ? -1 : 0));
+    const labs = [];
     for (const p of paths) {
       const f = fly(p.d), pts = [];
       for (let k = 0; k <= 40; k++) { const t = k / 40; pts.push([X(lateral(f, t)), Y(f.est * t)]); }
@@ -203,8 +204,18 @@
       if (p.kind !== "dim") {
         s += `<circle cx="${ex}" cy="${ey}" r="5" fill="${p.color}" stroke="var(--surface)" stroke-width="2"/>`;
         const right = ex < cx;
-        s += `<text x="${ex + (right ? 9 : -9)}" y="${ey + 4}" text-anchor="${right ? "start" : "end"}" fill="var(--ink)" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="14">${esc(p.d.n)} <tspan fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="500">${fmt(f.est)}</tspan></text>`;
+        labs.push({ n: p.d.n.length + String(Math.round(f.est)).length, x: ex + (right ? 9 : -9), y: ey + 4, right, h: `${esc(p.d.n)} <tspan fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="500">${fmt(f.est)}</tspan>` });
       }
+    }
+    const placed = [];
+    for (const l of labs.sort((m, n) => m.y - n.y)) {
+      const w = l.n * 7 + 34, x0 = l.right ? l.x : l.x - w, x1 = x0 + w;
+      for (let k = 0; k < placed.length; k++) {
+        const q = placed[k];
+        if (x0 < q.x1 && x1 > q.x0 && Math.abs(l.y - q.y) < 16) { l.y = q.y + 16; k = -1; }
+      }
+      placed.push({ x0, x1, y: l.y });
+      s += `<text x="${l.x}" y="${l.y.toFixed(1)}" text-anchor="${l.right ? "start" : "end"}" fill="var(--ink)" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="14">${l.h}</text>`;
     }
     svg.innerHTML = s;
     const stretch = (px / py);
