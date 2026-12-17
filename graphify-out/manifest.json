@@ -1,14 +1,2780 @@
 {
   "README.md": {
-    "mtime": 1797138487.8890014,
-    "seen": 1797139110.7725794,
-    "ast_hash": "dccda09f8df3d094bba0e8b93ffe57d4",
+    "mtime": 1797468781.9254844,
+    "seen": 1797480568.725284,
+    "ast_hash": "2ff4cd4ba6b8efe7779b9e0a020810d8",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797138487.8890014,
-    "seen": 1797139110.7725794,
-    "ast_hash": "edbd2689d603b58925eae1dc13e7031b",
+    "mtime": 1797470821.6127555,
+    "seen": 1797480568.725284,
+    "ast_hash": "043f30279506a4d39fb0f09f39bc1e9b",
+    "semantic_hash": ""
+  },
+  ".github/workflows/courses.yml": {
+    "mtime": 1797468781.9235294,
+    "seen": 1797480568.72138,
+    "ast_hash": "5ebd9c45eb4e59eaf405517634fe7b6f",
+    "semantic_hash": ""
+  },
+  "app.js": {
+    "mtime": 1797477446.6826835,
+    "seen": 1797480568.72138,
+    "ast_hash": "ae4ea4b5eaaae1faab9685448a7922d4",
+    "semantic_hash": ""
+  },
+  "data/courses/19_-157.json": {
+    "mtime": 1797468781.9313407,
+    "seen": 1797480568.72138,
+    "ast_hash": "56fcd02330afedef394acf86e4103816",
+    "semantic_hash": ""
+  },
+  "data/courses/21_-158.json": {
+    "mtime": 1797468781.9323156,
+    "seen": 1797480568.72138,
+    "ast_hash": "a776c32a8e80f8a7afbb4a4dceb5148f",
+    "semantic_hash": ""
+  },
+  "data/courses/26_-81.json": {
+    "mtime": 1797468781.9342687,
+    "seen": 1797480568.72138,
+    "ast_hash": "59c038cc3cbce934b9215ad7f1140907",
+    "semantic_hash": ""
+  },
+  "data/courses/26_-82.json": {
+    "mtime": 1797468781.9352446,
+    "seen": 1797480568.72138,
+    "ast_hash": "0542c0770b8671b97269760506d03ed9",
+    "semantic_hash": ""
+  },
+  "data/courses/26_-99.json": {
+    "mtime": 1797468781.9362206,
+    "seen": 1797480568.72138,
+    "ast_hash": "9a8f7f9a494e8881d494d8a7b36e9e35",
+    "semantic_hash": ""
+  },
+  "data/courses/27_-100.json": {
+    "mtime": 1797468781.9381733,
+    "seen": 1797480568.72138,
+    "ast_hash": "6f5eb37bf291449ca9d540736f47b294",
+    "semantic_hash": ""
+  },
+  "data/courses/27_-81.json": {
+    "mtime": 1797468781.93915,
+    "seen": 1797480568.72138,
+    "ast_hash": "dba9f82ebe4fd2ff23d252cd122a3b0c",
+    "semantic_hash": ""
+  },
+  "data/courses/27_-83.json": {
+    "mtime": 1797468781.940128,
+    "seen": 1797480568.72138,
+    "ast_hash": "2abcdbf747970cf79c5caa7a1a4d9181",
+    "semantic_hash": ""
+  },
+  "data/courses/28_-81.json": {
+    "mtime": 1797468781.941104,
+    "seen": 1797480568.72138,
+    "ast_hash": "3086b9e014eddca8ea0acc23e3890d0d",
+    "semantic_hash": ""
+  },
+  "data/courses/28_-82.json": {
+    "mtime": 1797468781.9420798,
+    "seen": 1797480568.72138,
+    "ast_hash": "044a604b63bf013fd46c04dfd869d741",
+    "semantic_hash": ""
+  },
+  "data/courses/28_-83.json": {
+    "mtime": 1797468781.9430566,
+    "seen": 1797480568.72138,
+    "ast_hash": "a73f46f1d44d26396b0e018f7fb20c8f",
+    "semantic_hash": ""
+  },
+  "data/courses/28_-97.json": {
+    "mtime": 1797468781.945009,
+    "seen": 1797480568.72138,
+    "ast_hash": "5b3a9553c5af1bca95ae75bf2263719a",
+    "semantic_hash": ""
+  },
+  "data/courses/28_-98.json": {
+    "mtime": 1797468781.9459858,
+    "seen": 1797480568.72138,
+    "ast_hash": "e828c930d8b7d1705c1b3e9c55d6c80d",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-82.json": {
+    "mtime": 1797468781.9469595,
+    "seen": 1797480568.72138,
+    "ast_hash": "670407bb84a3c7b02f888956851d4a5c",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-83.json": {
+    "mtime": 1797468781.9489133,
+    "seen": 1797480568.72138,
+    "ast_hash": "b123fddb61e58dcd921ff8060834d45c",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-84.json": {
+    "mtime": 1797468781.9498906,
+    "seen": 1797480568.72138,
+    "ast_hash": "4fea8e2a69df2865990f9f5311b1aa13",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-91.json": {
+    "mtime": 1797468781.9508667,
+    "seen": 1797480568.72138,
+    "ast_hash": "6ac8ac4aad682b9de6979c9a1c952a89",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-96.json": {
+    "mtime": 1797468781.9528196,
+    "seen": 1797480568.72138,
+    "ast_hash": "5df476e6382a01110b1f1295bee29f13",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-98.json": {
+    "mtime": 1797468781.954773,
+    "seen": 1797480568.72138,
+    "ast_hash": "81f51a025730f8abba9715b0d597dce6",
+    "semantic_hash": ""
+  },
+  "data/courses/29_-99.json": {
+    "mtime": 1797468781.9557495,
+    "seen": 1797480568.72138,
+    "ast_hash": "c5c7e5a00894a942cb96c62245776c56",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-82.json": {
+    "mtime": 1797468781.956725,
+    "seen": 1797480568.72138,
+    "ast_hash": "31a09d1240e5fc24dbfae466aaa40cfa",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-85.json": {
+    "mtime": 1797468781.9577005,
+    "seen": 1797480568.72138,
+    "ast_hash": "70d2ddd061a741d318e781bb76b64df0",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-86.json": {
+    "mtime": 1797468781.9596534,
+    "seen": 1797480568.72138,
+    "ast_hash": "2f3cc121c3e60879fde58215b8d6aca9",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-87.json": {
+    "mtime": 1797468781.96063,
+    "seen": 1797480568.72138,
+    "ast_hash": "abca401d243e7764f93f8b4c1e7877c4",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-88.json": {
+    "mtime": 1797468781.9616055,
+    "seen": 1797480568.72138,
+    "ast_hash": "d95c4d29cfe69ff29901907e29851495",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-89.json": {
+    "mtime": 1797468781.962583,
+    "seen": 1797480568.72138,
+    "ast_hash": "eb00c45331165604ff79148f186d68f7",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-91.json": {
+    "mtime": 1797468781.9635584,
+    "seen": 1797480568.72138,
+    "ast_hash": "bcdf548ac6c3d0bec1eef36df1d75e18",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-92.json": {
+    "mtime": 1797468781.964535,
+    "seen": 1797480568.72138,
+    "ast_hash": "c160eaae8a5413578e2cda040afafcce",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-93.json": {
+    "mtime": 1797468781.9664981,
+    "seen": 1797480568.72138,
+    "ast_hash": "94de7d20d9c88a4156f4442d5f5eddc3",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-95.json": {
+    "mtime": 1797468781.967462,
+    "seen": 1797480568.72138,
+    "ast_hash": "23533cd216c7e9edf7c06e9749332bb4",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-97.json": {
+    "mtime": 1797468781.9684384,
+    "seen": 1797480568.72138,
+    "ast_hash": "9489c87602dfca511743428f94c2a148",
+    "semantic_hash": ""
+  },
+  "data/courses/30_-98.json": {
+    "mtime": 1797468781.9694164,
+    "seen": 1797480568.72138,
+    "ast_hash": "4b389fae2e398d4656d86ee904901693",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-101.json": {
+    "mtime": 1797468781.9703925,
+    "seen": 1797480568.72138,
+    "ast_hash": "71feecdfa381757b836c4efda102dbc9",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-103.json": {
+    "mtime": 1797468781.9713693,
+    "seen": 1797480568.72138,
+    "ast_hash": "1cad08f9df281f00155e93c7b7192b70",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-111.json": {
+    "mtime": 1797468781.9723432,
+    "seen": 1797480568.72138,
+    "ast_hash": "0c82c0703fa291cc30bb929736a59e9d",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-81.json": {
+    "mtime": 1797468781.974296,
+    "seen": 1797480568.72138,
+    "ast_hash": "da8758ec0194c3616c603835fb2fa51e",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-82.json": {
+    "mtime": 1797468781.975274,
+    "seen": 1797480568.72138,
+    "ast_hash": "5995a06e5c693c991e4d58db0f9f463a",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-85.json": {
+    "mtime": 1797468781.9762483,
+    "seen": 1797480568.72138,
+    "ast_hash": "b18633ee43d01b72c0066b605b7d5f54",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-86.json": {
+    "mtime": 1797468781.9772243,
+    "seen": 1797480568.72138,
+    "ast_hash": "8ef1881addde294a43ccfa7ada1e43b3",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-90.json": {
+    "mtime": 1797468781.9791772,
+    "seen": 1797480568.72138,
+    "ast_hash": "dc62933dc361207112e272ec59ad216b",
+    "semantic_hash": ""
+  },
+  "data/courses/31_-98.json": {
+    "mtime": 1797468781.9801557,
+    "seen": 1797480568.72138,
+    "ast_hash": "6b8b680bacbbf27b948ceebf428560e6",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-100.json": {
+    "mtime": 1797468781.9811325,
+    "seen": 1797480568.72138,
+    "ast_hash": "7ced38638dd46e0d4c1b0001eeca7c50",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-105.json": {
+    "mtime": 1797468781.9821064,
+    "seen": 1797480568.72138,
+    "ast_hash": "a97117ee64aa59809d50d9a1016923bf",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-109.json": {
+    "mtime": 1797468781.9830825,
+    "seen": 1797480568.72138,
+    "ast_hash": "4dc413f91125b0031a44b311ce0dbb2c",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-110.json": {
+    "mtime": 1797468781.9840608,
+    "seen": 1797480568.72138,
+    "ast_hash": "6a5b4796375a7e4b12f71d1ee12850ad",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-111.json": {
+    "mtime": 1797468781.986012,
+    "seen": 1797480568.72138,
+    "ast_hash": "fb864bb320caa06f2bc4b7367fd8ac87",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-115.json": {
+    "mtime": 1797468781.9889464,
+    "seen": 1797480568.72138,
+    "ast_hash": "e814955c6aec7eea7fcf9c4da4f4e102",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-118.json": {
+    "mtime": 1797468781.9908948,
+    "seen": 1797480568.72138,
+    "ast_hash": "3761d91c493fac789ef88a5e90bf563c",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-80.json": {
+    "mtime": 1797468781.9918716,
+    "seen": 1797480568.72138,
+    "ast_hash": "49471e0244828afe45fea44f7237f337",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-81.json": {
+    "mtime": 1797468781.992847,
+    "seen": 1797480568.72138,
+    "ast_hash": "f34a354cbe49da2c3337f3eee26c2a0c",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-82.json": {
+    "mtime": 1797468781.9938235,
+    "seen": 1797480568.72138,
+    "ast_hash": "138433a7696764c0dd4bfea14d8636da",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-83.json": {
+    "mtime": 1797468781.9947999,
+    "seen": 1797480568.72138,
+    "ast_hash": "eb3bed80e0a76f2821d9d9d1353219ab",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-84.json": {
+    "mtime": 1797468781.9957743,
+    "seen": 1797480568.72138,
+    "ast_hash": "cabee8f6ae7d344a926d5491a3b1cb4a",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-85.json": {
+    "mtime": 1797468781.9967506,
+    "seen": 1797480568.72138,
+    "ast_hash": "ecb1efcf285649be12e66d958225e317",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-91.json": {
+    "mtime": 1797468781.9987047,
+    "seen": 1797480568.72138,
+    "ast_hash": "fffb049ffd343b6b7153d090ff5cae91",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-93.json": {
+    "mtime": 1797468782.0006561,
+    "seen": 1797480568.72138,
+    "ast_hash": "2241e6eb75321723e291435a962daa5c",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-94.json": {
+    "mtime": 1797468782.1256225,
+    "seen": 1797480568.72138,
+    "ast_hash": "f5d5f149202355e1c566218ab28d3efa",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-96.json": {
+    "mtime": 1797468782.1265974,
+    "seen": 1797480568.72138,
+    "ast_hash": "b83348f4557f59f37ffa14726aa9985e",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-97.json": {
+    "mtime": 1797468782.1275728,
+    "seen": 1797480568.72138,
+    "ast_hash": "4ae3d73e616912210ba63842fd77a160",
+    "semantic_hash": ""
+  },
+  "data/courses/32_-98.json": {
+    "mtime": 1797468782.1295285,
+    "seen": 1797480568.72138,
+    "ast_hash": "81546e8bba059e183bafc3a1c1e0f95a",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-102.json": {
+    "mtime": 1797468782.1305037,
+    "seen": 1797480568.72138,
+    "ast_hash": "ffe41fdf5aedf6f4d043c6f8495b82a4",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-106.json": {
+    "mtime": 1797468782.1314783,
+    "seen": 1797480568.72138,
+    "ast_hash": "191b36f3b3bb6454ff603594ab2c030e",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-112.json": {
+    "mtime": 1797468782.1334305,
+    "seen": 1797480568.72138,
+    "ast_hash": "1aacf2edd027a6be388afdebab357568",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-113.json": {
+    "mtime": 1797468782.1344087,
+    "seen": 1797480568.72138,
+    "ast_hash": "3aecc59ade04aeafcb9eccf8b6010e23",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-118.json": {
+    "mtime": 1797468782.1353858,
+    "seen": 1797480568.72138,
+    "ast_hash": "7cbf3a9a32fb260f7bbb3358f799abdc",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-119.json": {
+    "mtime": 1797468782.1373408,
+    "seen": 1797480568.72138,
+    "ast_hash": "08d5201e730008e8eab71c5bc4de8c33",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-80.json": {
+    "mtime": 1797468782.1383147,
+    "seen": 1797480568.72138,
+    "ast_hash": "c92b1cb87f09c6881ea4ff1689363d81",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-81.json": {
+    "mtime": 1797468782.13929,
+    "seen": 1797480568.72138,
+    "ast_hash": "4d8eab43751107e49d08c9440b68ce1c",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-82.json": {
+    "mtime": 1797468782.1412435,
+    "seen": 1797480568.72138,
+    "ast_hash": "9f4f0c0f6c7c308947c4e542aa693af8",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-83.json": {
+    "mtime": 1797468782.1422203,
+    "seen": 1797480568.72138,
+    "ast_hash": "f01d91ab1d06dc1a701def05cb84e18d",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-84.json": {
+    "mtime": 1797468782.1431963,
+    "seen": 1797480568.72138,
+    "ast_hash": "aa68249e1cd94e3aa99bc24e8d8ace65",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-85.json": {
+    "mtime": 1797468782.144172,
+    "seen": 1797480568.72138,
+    "ast_hash": "ecea2b67e0adfe812fe261e5a8f3ac1a",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-88.json": {
+    "mtime": 1797468782.145148,
+    "seen": 1797480568.72138,
+    "ast_hash": "1fe0451771af386c6f26a3505b2d9e06",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-89.json": {
+    "mtime": 1797468782.147099,
+    "seen": 1797480568.72138,
+    "ast_hash": "17b8f385967dade44e991e93289794ac",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-91.json": {
+    "mtime": 1797468782.1480782,
+    "seen": 1797480568.72138,
+    "ast_hash": "6ebf4c187534e94e5f71b73fc1878060",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-97.json": {
+    "mtime": 1797468782.1500292,
+    "seen": 1797480568.72138,
+    "ast_hash": "539f7dd072ec26e8a886538e14899448",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-98.json": {
+    "mtime": 1797468782.1519797,
+    "seen": 1797480568.72138,
+    "ast_hash": "8b9b98347c661559eda6c2e1738153b3",
+    "semantic_hash": ""
+  },
+  "data/courses/33_-99.json": {
+    "mtime": 1797468782.1529567,
+    "seen": 1797480568.72138,
+    "ast_hash": "b7d24a7a9207cf21c5f31b1bbe8dfd75",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-111.json": {
+    "mtime": 1797468782.1549118,
+    "seen": 1797480568.72138,
+    "ast_hash": "b666a8c5c9c542bbbc54c0e30a0ec109",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-113.json": {
+    "mtime": 1797468782.1568632,
+    "seen": 1797480568.72138,
+    "ast_hash": "6271ac6219627ea8d8d14326d37b1eda",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-119.json": {
+    "mtime": 1797468782.15784,
+    "seen": 1797480568.72138,
+    "ast_hash": "f6991f8dd53e2c43b13db47341dd891e",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-120.json": {
+    "mtime": 1797468782.1597915,
+    "seen": 1797480568.72138,
+    "ast_hash": "cfe1f2500cc8cd3cda07b54945303774",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-121.json": {
+    "mtime": 1797468782.1607687,
+    "seen": 1797480568.7223563,
+    "ast_hash": "683687b0fbbe8317a2a89883d8bba300",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-78.json": {
+    "mtime": 1797468782.1627192,
+    "seen": 1797480568.7223563,
+    "ast_hash": "6f650e40a7b76a13a9bce062296e094e",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-79.json": {
+    "mtime": 1797468782.1636963,
+    "seen": 1797480568.7223563,
+    "ast_hash": "c9b657996318f149856cd795622409b7",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-82.json": {
+    "mtime": 1797468782.165648,
+    "seen": 1797480568.7223563,
+    "ast_hash": "8eb438bde0b34a1677fb653979efccb1",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-83.json": {
+    "mtime": 1797468782.1676009,
+    "seen": 1797480568.7223563,
+    "ast_hash": "2017d1d9f922a9f3540ec324389e41c9",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-84.json": {
+    "mtime": 1797468782.1695602,
+    "seen": 1797480568.7223563,
+    "ast_hash": "3c360842850a07a98633d675e457274c",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-85.json": {
+    "mtime": 1797468782.171508,
+    "seen": 1797480568.7223563,
+    "ast_hash": "d2c1180223044f264ddde3df39d4d92d",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-86.json": {
+    "mtime": 1797468782.1724849,
+    "seen": 1797480568.7223563,
+    "ast_hash": "f7cfb9ffcf104ff9673c83466905b348",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-87.json": {
+    "mtime": 1797468782.1734607,
+    "seen": 1797480568.7223563,
+    "ast_hash": "467c40b4ae6ee74788532fd067612048",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-88.json": {
+    "mtime": 1797468782.1744363,
+    "seen": 1797480568.7223563,
+    "ast_hash": "591b7cf5259dad7659bdd964244ec1c5",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-93.json": {
+    "mtime": 1797468782.1754122,
+    "seen": 1797480568.7223563,
+    "ast_hash": "a1e84b0c0693a116b921226eadafac07",
+    "semantic_hash": ""
+  },
+  "data/courses/34_-98.json": {
+    "mtime": 1797468782.1773648,
+    "seen": 1797480568.7223563,
+    "ast_hash": "19e6ded12cf36f0a4a8cc315b66ec47e",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-102.json": {
+    "mtime": 1797468782.677247,
+    "seen": 1797480568.7223563,
+    "ast_hash": "ce5d17ab756b942c803073843921e359",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-106.json": {
+    "mtime": 1797468782.6821055,
+    "seen": 1797480568.7223563,
+    "ast_hash": "a839afd1e615054a93c61a833aa43633",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-107.json": {
+    "mtime": 1797468782.6879659,
+    "seen": 1797480568.7223563,
+    "ast_hash": "dd158523d8311d51dfbe75dbdba78314",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-114.json": {
+    "mtime": 1797468782.6928523,
+    "seen": 1797480568.7223563,
+    "ast_hash": "a3381e88db6a3725d160ec67eb316c4d",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-115.json": {
+    "mtime": 1797468782.698704,
+    "seen": 1797480568.7223563,
+    "ast_hash": "8d4c6d6f964189c8e028b5a2775ab831",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-78.json": {
+    "mtime": 1797468782.7026088,
+    "seen": 1797480568.7223563,
+    "ast_hash": "ffd0a0972221797f69b6b2b161c5c707",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-79.json": {
+    "mtime": 1797468782.7045603,
+    "seen": 1797480568.7223563,
+    "ast_hash": "0d66d8c5e740813366c7e10166863262",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-80.json": {
+    "mtime": 1797468782.7065153,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4000e8015b60fc853a162d801dcd9a0d",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-81.json": {
+    "mtime": 1797468782.7094421,
+    "seen": 1797480568.7223563,
+    "ast_hash": "c93b74d5d8daeac0501a35791fa97843",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-82.json": {
+    "mtime": 1797468782.711393,
+    "seen": 1797480568.7223563,
+    "ast_hash": "ff868c1f8b661c5e87fa8202fe9c28cd",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-83.json": {
+    "mtime": 1797468782.713345,
+    "seen": 1797480568.7223563,
+    "ast_hash": "cc69b6b83b73cb0dbcc75ffb2ed59dc7",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-84.json": {
+    "mtime": 1797468782.7143216,
+    "seen": 1797480568.7223563,
+    "ast_hash": "660236f19792b9d45d2a6508f07910f9",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-85.json": {
+    "mtime": 1797468782.716274,
+    "seen": 1797480568.7223563,
+    "ast_hash": "df9a8e094752291b3bd9fc207583c8eb",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-86.json": {
+    "mtime": 1797468782.71725,
+    "seen": 1797480568.7223563,
+    "ast_hash": "9f651af6c02bfb023c422297548d2c37",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-87.json": {
+    "mtime": 1797468782.719203,
+    "seen": 1797480568.7223563,
+    "ast_hash": "dd6ef7c965f9104f5ad6189b5232621c",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-90.json": {
+    "mtime": 1797468782.7211552,
+    "seen": 1797480568.7223563,
+    "ast_hash": "521b91e4a9e1299490e30dce5cbc9c1a",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-91.json": {
+    "mtime": 1797468782.722132,
+    "seen": 1797480568.7223563,
+    "ast_hash": "6fb19a5e0e5ea7c5fba6d23a2c7a1ccc",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-92.json": {
+    "mtime": 1797468782.7240846,
+    "seen": 1797480568.7223563,
+    "ast_hash": "ace1d64ca78e177326434c79e7b7186f",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-93.json": {
+    "mtime": 1797468782.7260368,
+    "seen": 1797480568.7223563,
+    "ast_hash": "635b019227a92f8d6fa386a7c391f52e",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-94.json": {
+    "mtime": 1797468782.7809906,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4f1765b2669563812f118d48c98eb187",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-95.json": {
+    "mtime": 1797468782.7839205,
+    "seen": 1797480568.7223563,
+    "ast_hash": "c11923d30b78951d7d81e2065bdd3159",
+    "semantic_hash": ""
+  },
+  "data/courses/35_-98.json": {
+    "mtime": 1797468782.7848961,
+    "seen": 1797480568.7223563,
+    "ast_hash": "07086a6f81161658662ab9438a6612c1",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-100.json": {
+    "mtime": 1797468782.7868521,
+    "seen": 1797480568.7223563,
+    "ast_hash": "3aa097c34b1cad3928d85f2355ad88b0",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-105.json": {
+    "mtime": 1797468782.788802,
+    "seen": 1797480568.7223563,
+    "ast_hash": "10318c88a5f47f109fa33b2e883cc37c",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-106.json": {
+    "mtime": 1797468782.790756,
+    "seen": 1797480568.7223563,
+    "ast_hash": "1a94a0ae79b9a9717a22d510382cff91",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-109.json": {
+    "mtime": 1797468782.7917335,
+    "seen": 1797480568.7223563,
+    "ast_hash": "db8759cfc61dd8f44f225190e30efd76",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-115.json": {
+    "mtime": 1797468782.7936847,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4b0aad0da0de16cb6e335315149410b7",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-116.json": {
+    "mtime": 1797468782.794661,
+    "seen": 1797480568.7223563,
+    "ast_hash": "bae3f24078297fffe48e22d1175a09b2",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-120.json": {
+    "mtime": 1797468782.7956352,
+    "seen": 1797480568.7223563,
+    "ast_hash": "3d49303239b8b492df0071c6288049a8",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-122.json": {
+    "mtime": 1797468782.7966118,
+    "seen": 1797480568.7223563,
+    "ast_hash": "60f47a364dc2e05873dd9a9ebf08938b",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-123.json": {
+    "mtime": 1797468782.7975879,
+    "seen": 1797480568.7223563,
+    "ast_hash": "a4920a8e6fff0a6c1cd81c66e6feb402",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-77.json": {
+    "mtime": 1797468782.79954,
+    "seen": 1797480568.7223563,
+    "ast_hash": "68d0b4f4cd9ed199bb649f3834a34ec7",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-79.json": {
+    "mtime": 1797468782.800518,
+    "seen": 1797480568.7223563,
+    "ast_hash": "3e007608f2aea5325758e85b5e68f9d4",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-80.json": {
+    "mtime": 1797468782.8014953,
+    "seen": 1797480568.7223563,
+    "ast_hash": "2ff7f9f0d67eb8948b01c1b1e9370762",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-81.json": {
+    "mtime": 1797468782.802471,
+    "seen": 1797480568.7223563,
+    "ast_hash": "1324cdddc86c0530721476ea8cb8807c",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-83.json": {
+    "mtime": 1797468782.8034468,
+    "seen": 1797480568.7223563,
+    "ast_hash": "f669a29818de82e1015ade9d706d3fd3",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-84.json": {
+    "mtime": 1797468782.805398,
+    "seen": 1797480568.7223563,
+    "ast_hash": "b66d7b02c701d3b0621a7912b9054fb4",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-85.json": {
+    "mtime": 1797468782.8063762,
+    "seen": 1797480568.7223563,
+    "ast_hash": "bd9544f5e882b4e438ea588ac0b017ac",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-86.json": {
+    "mtime": 1797468782.807351,
+    "seen": 1797480568.7223563,
+    "ast_hash": "dd3c4eb2990140614be6e2060699383d",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-87.json": {
+    "mtime": 1797468782.8083289,
+    "seen": 1797480568.7223563,
+    "ast_hash": "e20872c5d2fb28447b3fc95621b19ab0",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-88.json": {
+    "mtime": 1797468782.8093047,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4fe4e4373f7f6592a7c059eb1fe0c176",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-92.json": {
+    "mtime": 1797468782.8112571,
+    "seen": 1797480568.7223563,
+    "ast_hash": "1e2b4e6498b98c1b49c29e0e8a516b0d",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-95.json": {
+    "mtime": 1797468782.8122337,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4f6ac86f3b87ee617c24307415456701",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-96.json": {
+    "mtime": 1797468782.8141842,
+    "seen": 1797480568.7223563,
+    "ast_hash": "0c86fb956253aefce698fbd6fc0895bb",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-97.json": {
+    "mtime": 1797468782.815164,
+    "seen": 1797480568.7223563,
+    "ast_hash": "f3ec271d9f7844f03a590ec53967b33b",
+    "semantic_hash": ""
+  },
+  "data/courses/36_-98.json": {
+    "mtime": 1797468782.81614,
+    "seen": 1797480568.7223563,
+    "ast_hash": "c41216c62e7d1751ec30c789e6f67e57",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-101.json": {
+    "mtime": 1797468782.8171153,
+    "seen": 1797480568.7223563,
+    "ast_hash": "d961087eadc4ed6ce4c6fc27d094b14b",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-106.json": {
+    "mtime": 1797468782.8180895,
+    "seen": 1797480568.7223563,
+    "ast_hash": "ddcb686204f2e58aff615d43ab2ebb53",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-119.json": {
+    "mtime": 1797468782.819066,
+    "seen": 1797480568.7223563,
+    "ast_hash": "b22047eac8e2647cc1448a677848718a",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-121.json": {
+    "mtime": 1797468782.82102,
+    "seen": 1797480568.7223563,
+    "ast_hash": "8931f9a4e2643c0048e9bb3e906e239f",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-122.json": {
+    "mtime": 1797468782.8219967,
+    "seen": 1797480568.7223563,
+    "ast_hash": "1632b618baaa48f7d329a788ab642c1f",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-123.json": {
+    "mtime": 1797468782.8239472,
+    "seen": 1797480568.7223563,
+    "ast_hash": "db26fd9d3bd979522904c01ce444fe07",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-77.json": {
+    "mtime": 1797468782.8259017,
+    "seen": 1797480568.7223563,
+    "ast_hash": "673a5aaeb291eb96f80499051562689a",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-78.json": {
+    "mtime": 1797468782.8268764,
+    "seen": 1797480568.7223563,
+    "ast_hash": "057c3b494b8557441fec74bd9824a5cd",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-79.json": {
+    "mtime": 1797468782.8278537,
+    "seen": 1797480568.7223563,
+    "ast_hash": "221988791462407e9c84ba6ce2715f0d",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-80.json": {
+    "mtime": 1797468782.8298068,
+    "seen": 1797480568.7223563,
+    "ast_hash": "975b8d1f34f156fe77d52eceb54c11ae",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-81.json": {
+    "mtime": 1797468782.8649573,
+    "seen": 1797480568.7223563,
+    "ast_hash": "698c7bda665064bb8921dfa2f9bb7647",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-85.json": {
+    "mtime": 1797468782.8659296,
+    "seen": 1797480568.7223563,
+    "ast_hash": "bbbf176aa67c8d0d398e7ffa8d68721d",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-86.json": {
+    "mtime": 1797468782.8678832,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4a064c08758cd78595f05a6a7f8de735",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-87.json": {
+    "mtime": 1797468782.868859,
+    "seen": 1797480568.7223563,
+    "ast_hash": "57167dfb78d98d42a77fec001e0b2c11",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-90.json": {
+    "mtime": 1797468782.8698356,
+    "seen": 1797480568.7223563,
+    "ast_hash": "48c9b27e5e4c248907cbe1f6a0359749",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-91.json": {
+    "mtime": 1797468782.870811,
+    "seen": 1797480568.7223563,
+    "ast_hash": "0fce7c4fb14b797a4682d18d7c46de74",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-92.json": {
+    "mtime": 1797468782.8727655,
+    "seen": 1797480568.7223563,
+    "ast_hash": "0a51c1ebe579394e6713f81bcad9404b",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-95.json": {
+    "mtime": 1797468782.8737411,
+    "seen": 1797480568.7223563,
+    "ast_hash": "f7395d73e49ab296d0eb91ba07a19e45",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-96.json": {
+    "mtime": 1797468782.874717,
+    "seen": 1797480568.7223563,
+    "ast_hash": "b719c2e31e3534bb151b00c8e7d59bd8",
+    "semantic_hash": ""
+  },
+  "data/courses/37_-97.json": {
+    "mtime": 1797468782.8756926,
+    "seen": 1797480568.7223563,
+    "ast_hash": "259c12f697c916c096fb28efe30d1edb",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-100.json": {
+    "mtime": 1797468782.877646,
+    "seen": 1797480568.7223563,
+    "ast_hash": "a7ba260cfec6f5180e8549943664cf35",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-101.json": {
+    "mtime": 1797468782.8786223,
+    "seen": 1797480568.7223563,
+    "ast_hash": "3c79574f4b609e15902f3cbfbe202dfe",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-103.json": {
+    "mtime": 1797468782.879599,
+    "seen": 1797480568.7223563,
+    "ast_hash": "f29c8719463458a04f843ad883b2e987",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-105.json": {
+    "mtime": 1797468782.8805745,
+    "seen": 1797480568.7223563,
+    "ast_hash": "8a48cdb5fcc4ec5083b2d8628a4a7815",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-106.json": {
+    "mtime": 1797468782.8825269,
+    "seen": 1797480568.7223563,
+    "ast_hash": "a1da9f099e5d4131a824620165e41734",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-107.json": {
+    "mtime": 1797468782.883504,
+    "seen": 1797480568.7223563,
+    "ast_hash": "753ac271e51c25211253e20e6c8ea4f3",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-108.json": {
+    "mtime": 1797468782.8844802,
+    "seen": 1797480568.7223563,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-111.json": {
+    "mtime": 1797468782.885456,
+    "seen": 1797480568.7223563,
+    "ast_hash": "d7abe97ad9342ee7a191cd4febbd462b",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-113.json": {
+    "mtime": 1797468782.8864322,
+    "seen": 1797480568.7223563,
+    "ast_hash": "f240f78b85579421f9fc8b0849e2361e",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-120.json": {
+    "mtime": 1797468782.8883853,
+    "seen": 1797480568.7223563,
+    "ast_hash": "450630ee023859dec0cecc6beb8449a2",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-121.json": {
+    "mtime": 1797468782.8893619,
+    "seen": 1797480568.7223563,
+    "ast_hash": "048a004ca2451f8bee9a75cd607142c7",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-122.json": {
+    "mtime": 1797468782.890338,
+    "seen": 1797480568.7223563,
+    "ast_hash": "0814164cd5d7294a821d44708c18de35",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-123.json": {
+    "mtime": 1797468782.891314,
+    "seen": 1797480568.7223563,
+    "ast_hash": "7de5af0cbc67472b84e584eb2e3faaa4",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-76.json": {
+    "mtime": 1797468782.8922894,
+    "seen": 1797480568.7223563,
+    "ast_hash": "0e22ac0d382abd7b620e1edd3a3527db",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-77.json": {
+    "mtime": 1797468782.894243,
+    "seen": 1797480568.7223563,
+    "ast_hash": "6137cd983a753069908930a7d64b1988",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-78.json": {
+    "mtime": 1797468782.895219,
+    "seen": 1797480568.7223563,
+    "ast_hash": "4016508849e24d152c12d41593d02173",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-79.json": {
+    "mtime": 1797468782.8961954,
+    "seen": 1797480568.7233317,
+    "ast_hash": "90ee81a06a3b4f47166b172920457a64",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-83.json": {
+    "mtime": 1797468782.8971715,
+    "seen": 1797480568.7233317,
+    "ast_hash": "1c01b5585902e634f324e88a5ac25ff5",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-85.json": {
+    "mtime": 1797468782.8981457,
+    "seen": 1797480568.7233317,
+    "ast_hash": "74a63b95a730d1710bc9a2aa0ad25089",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-86.json": {
+    "mtime": 1797468782.9001005,
+    "seen": 1797480568.7233317,
+    "ast_hash": "28c88493377385118dd891cc72aa65d6",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-87.json": {
+    "mtime": 1797468782.901077,
+    "seen": 1797480568.7233317,
+    "ast_hash": "57884827b31b3b22755f81a45f0db9ce",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-89.json": {
+    "mtime": 1797468782.9020534,
+    "seen": 1797480568.7233317,
+    "ast_hash": "bdaa756081000c1f41d8f1ef93ac0ae8",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-90.json": {
+    "mtime": 1797468782.9030292,
+    "seen": 1797480568.7233317,
+    "ast_hash": "001a4120e40aea07dfdb4f2031ff440e",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-91.json": {
+    "mtime": 1797468782.9040053,
+    "seen": 1797480568.7233317,
+    "ast_hash": "8eee37f28ca0a6a68f3a204605857f50",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-92.json": {
+    "mtime": 1797468782.9059558,
+    "seen": 1797480568.7233317,
+    "ast_hash": "ca9b0659d7b14070c1bf170d7a522d5f",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-93.json": {
+    "mtime": 1797468782.9069326,
+    "seen": 1797480568.7233317,
+    "ast_hash": "b78590b94ece33bca9a12416ec5c39ef",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-94.json": {
+    "mtime": 1797468782.9088848,
+    "seen": 1797480568.7233317,
+    "ast_hash": "3296b5c58b8e89e2251c30b022135b0a",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-95.json": {
+    "mtime": 1797468782.9098628,
+    "seen": 1797480568.7233317,
+    "ast_hash": "3b348ce8517db7f22fb78e9dcd4fefa5",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-96.json": {
+    "mtime": 1797468782.911828,
+    "seen": 1797480568.7233317,
+    "ast_hash": "409e2ca719192a1700f769a2a37206ec",
+    "semantic_hash": ""
+  },
+  "data/courses/38_-97.json": {
+    "mtime": 1797468782.9127903,
+    "seen": 1797480568.7233317,
+    "ast_hash": "cf9327336821b4fce7a8dd5bb687ca4d",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-100.json": {
+    "mtime": 1797468782.9137664,
+    "seen": 1797480568.7233317,
+    "ast_hash": "52af2f816df9c353f3c92f090ef4e965",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-105.json": {
+    "mtime": 1797468782.9157207,
+    "seen": 1797480568.7233317,
+    "ast_hash": "64ac94437edef64bbd0bdb7649c6625e",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-106.json": {
+    "mtime": 1797468782.9166949,
+    "seen": 1797480568.7233317,
+    "ast_hash": "1b7b6ab0d6ea163518b961868dddf13d",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-107.json": {
+    "mtime": 1797468782.9176712,
+    "seen": 1797480568.7233317,
+    "ast_hash": "5ef585c640c510f5ebe77d03420ad675",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-108.json": {
+    "mtime": 1797468782.9196236,
+    "seen": 1797480568.7233317,
+    "ast_hash": "f81a12058ca007ce7f3dea17e2bfc948",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-109.json": {
+    "mtime": 1797468782.9206016,
+    "seen": 1797480568.7233317,
+    "ast_hash": "7f5d049684fd5d00bf9f1d9fb4928d2d",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-112.json": {
+    "mtime": 1797468782.9215767,
+    "seen": 1797480568.7233317,
+    "ast_hash": "bd9657fc07a95650fdddc2e8320588ed",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-120.json": {
+    "mtime": 1797468782.9225543,
+    "seen": 1797480568.7233317,
+    "ast_hash": "7995978b762ec42e807e5fa7137cce38",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-121.json": {
+    "mtime": 1797468782.9235303,
+    "seen": 1797480568.7233317,
+    "ast_hash": "e598ab7e9047ea2227f3f80ae0a541f1",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-122.json": {
+    "mtime": 1797468782.9254823,
+    "seen": 1797480568.7233317,
+    "ast_hash": "79dd1b996f259e2459dba4713a92d68d",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-124.json": {
+    "mtime": 1797468782.9264598,
+    "seen": 1797480568.7233317,
+    "ast_hash": "0aacf2754d96c9518a81b833d21c763f",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-75.json": {
+    "mtime": 1797468782.9274342,
+    "seen": 1797480568.7233317,
+    "ast_hash": "38f587f58950334f9611d89a97006a46",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-76.json": {
+    "mtime": 1797468782.9284117,
+    "seen": 1797480568.7233317,
+    "ast_hash": "fd02af0eaed5cfaf92397667be39fb88",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-77.json": {
+    "mtime": 1797468782.929388,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c68cafb1c2e924474f09ca5fa2bc20f0",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-78.json": {
+    "mtime": 1797468782.9313416,
+    "seen": 1797480568.7233317,
+    "ast_hash": "d152db3048659259bb7397ac0ba1f0ca",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-79.json": {
+    "mtime": 1797468782.932318,
+    "seen": 1797480568.7233317,
+    "ast_hash": "3d1775dfefc388e35b661a1f3b4c416f",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-80.json": {
+    "mtime": 1797468782.9332936,
+    "seen": 1797480568.7233317,
+    "ast_hash": "34f21fd36c10b6e0d976399680b2a288",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-81.json": {
+    "mtime": 1797468782.9352465,
+    "seen": 1797480568.7233317,
+    "ast_hash": "7adacf7d6f4eb32102139e84829a0d5e",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-82.json": {
+    "mtime": 1797468782.936223,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6afc5f2a52ff00aeceda3799b721f468",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-83.json": {
+    "mtime": 1797468782.9371986,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c0d741aeba74c33f51aefb4d424b6b8d",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-84.json": {
+    "mtime": 1797468782.9381745,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c9f541b584542c0c24abf012357a0f6a",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-85.json": {
+    "mtime": 1797468782.9401276,
+    "seen": 1797480568.7233317,
+    "ast_hash": "788b2c67d16d082586e6b867edd83daa",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-86.json": {
+    "mtime": 1797468782.941102,
+    "seen": 1797480568.7233317,
+    "ast_hash": "b42f106e4470edce83aa30c919d70136",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-87.json": {
+    "mtime": 1797468782.9420803,
+    "seen": 1797480568.7233317,
+    "ast_hash": "16276f9aff79545fd3e12901e356a0bd",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-88.json": {
+    "mtime": 1797468782.943056,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6dfa96f2a8eabe72fd017be89c6cd9f3",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-90.json": {
+    "mtime": 1797468782.945007,
+    "seen": 1797480568.7233317,
+    "ast_hash": "3a5752f6431af5196b43eddb431e28ae",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-92.json": {
+    "mtime": 1797468782.9459856,
+    "seen": 1797480568.7233317,
+    "ast_hash": "9b151020ce947db5f9e85582fff8d749",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-95.json": {
+    "mtime": 1797468782.9469626,
+    "seen": 1797480568.7233317,
+    "ast_hash": "ba4017a9eb18cb4acb2c3bc39d8dbf14",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-96.json": {
+    "mtime": 1797468782.9479375,
+    "seen": 1797480568.7233317,
+    "ast_hash": "242009cc9e87e00272da3972e6c4437f",
+    "semantic_hash": ""
+  },
+  "data/courses/39_-97.json": {
+    "mtime": 1797468782.9489136,
+    "seen": 1797480568.7233317,
+    "ast_hash": "384e8aed8a599c523406b6fa67ba51c2",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-105.json": {
+    "mtime": 1797468782.9508655,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c7d88ea35431be36518454d74ad6e087",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-106.json": {
+    "mtime": 1797468782.9518428,
+    "seen": 1797480568.7233317,
+    "ast_hash": "f5ca441b53c2ed24bff8019589550d59",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-112.json": {
+    "mtime": 1797468782.952818,
+    "seen": 1797480568.7233317,
+    "ast_hash": "340f9b7868da6eaa116277ca968bcdb3",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-123.json": {
+    "mtime": 1797468782.9537952,
+    "seen": 1797480568.7233317,
+    "ast_hash": "63517dc9a5cbd109dfdebe945b6f2e52",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-124.json": {
+    "mtime": 1797468782.9557462,
+    "seen": 1797480568.7233317,
+    "ast_hash": "1fdaf72e940744e054318cf9b3176ea1",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-125.json": {
+    "mtime": 1797468782.9567244,
+    "seen": 1797480568.7233317,
+    "ast_hash": "94febeacf80cede0b34b63509a6f30ee",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-75.json": {
+    "mtime": 1797468782.9586773,
+    "seen": 1797480568.7233317,
+    "ast_hash": "4628c0ba60e6b9ff09976c4bbf009f9c",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-76.json": {
+    "mtime": 1797468782.959654,
+    "seen": 1797480568.7233317,
+    "ast_hash": "448a1b5d08aa136b23129ac832235b3a",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-77.json": {
+    "mtime": 1797468782.960628,
+    "seen": 1797480568.7233317,
+    "ast_hash": "a118301c073b95913c828c02cb12c751",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-78.json": {
+    "mtime": 1797468782.962582,
+    "seen": 1797480568.7233317,
+    "ast_hash": "e78b905928b29b873d106910e5c82428",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-79.json": {
+    "mtime": 1797468782.9635587,
+    "seen": 1797480568.7233317,
+    "ast_hash": "a4a6a2530061cd2bc38f84d3cbe43c8f",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-80.json": {
+    "mtime": 1797468782.964536,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6d0e86bdc8c91537d5eb15eaf3afe452",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-81.json": {
+    "mtime": 1797468782.9655094,
+    "seen": 1797480568.7233317,
+    "ast_hash": "7cef945ffa70629f5203ef8a731b21b6",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-82.json": {
+    "mtime": 1797468782.9664874,
+    "seen": 1797480568.7233317,
+    "ast_hash": "e2204f71f73202851131e75d3fa38460",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-83.json": {
+    "mtime": 1797468782.9684381,
+    "seen": 1797480568.7233317,
+    "ast_hash": "dd819b7dfc8122b59d0d8184e0bd8ebb",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-84.json": {
+    "mtime": 1797468782.969416,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c4cd704fc1c32186c742e8da91cf2d09",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-85.json": {
+    "mtime": 1797468782.970393,
+    "seen": 1797480568.7233317,
+    "ast_hash": "9705d3763d660ec13fb460ccd99af2c7",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-86.json": {
+    "mtime": 1797468782.9713674,
+    "seen": 1797480568.7233317,
+    "ast_hash": "1d840b499312d9d4fee8209e33818279",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-87.json": {
+    "mtime": 1797468782.9723444,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6a194ab83c8ffee90ef9c7fcd807d3eb",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-88.json": {
+    "mtime": 1797468782.9742956,
+    "seen": 1797480568.7233317,
+    "ast_hash": "b6218c6c820c9cc8a003dcb518882744",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-89.json": {
+    "mtime": 1797468782.9752731,
+    "seen": 1797480568.7233317,
+    "ast_hash": "98296195e364b6c14bc5f8fb8156ccac",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-90.json": {
+    "mtime": 1797468782.9762492,
+    "seen": 1797480568.7233317,
+    "ast_hash": "d4607f4e6e0fd45b91935ac7a17d38dd",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-91.json": {
+    "mtime": 1797468782.9782023,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6ba63f420ca7cfb2756afee84ab24361",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-93.json": {
+    "mtime": 1797468782.9791782,
+    "seen": 1797480568.7233317,
+    "ast_hash": "b90ca1a7d1f21f0016b65059a75cfa8f",
+    "semantic_hash": ""
+  },
+  "data/courses/40_-97.json": {
+    "mtime": 1797468782.9801538,
+    "seen": 1797480568.7233317,
+    "ast_hash": "ffc21cd3d5622ce9b230caadef7ad525",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-105.json": {
+    "mtime": 1797468782.9811313,
+    "seen": 1797480568.7233317,
+    "ast_hash": "1e5a317745f4357e42c5e41a0d347200",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-106.json": {
+    "mtime": 1797468782.9830823,
+    "seen": 1797480568.7233317,
+    "ast_hash": "8a5b2e4105a5296e0b961097c44c86d2",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-112.json": {
+    "mtime": 1797468782.9840603,
+    "seen": 1797480568.7233317,
+    "ast_hash": "af2e5f0bf5043c2f8b46390a8ba2504a",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-113.json": {
+    "mtime": 1797468782.9860106,
+    "seen": 1797480568.7233317,
+    "ast_hash": "03087e5a34fbc7418c4ba945eb2a7d1b",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-124.json": {
+    "mtime": 1797468782.986989,
+    "seen": 1797480568.7233317,
+    "ast_hash": "e74053c29cac3c5a09222f090467c0f7",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-71.json": {
+    "mtime": 1797468782.9879653,
+    "seen": 1797480568.7233317,
+    "ast_hash": "60fd48106c065f1c0ea6b9225b3d9f51",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-72.json": {
+    "mtime": 1797468782.9899163,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c780634ca7bc3bc39a2b76d8d83a0ec7",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-73.json": {
+    "mtime": 1797468782.9908926,
+    "seen": 1797480568.7233317,
+    "ast_hash": "cb9c105a3f99556ae5693ddf050d97ad",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-74.json": {
+    "mtime": 1797468782.99187,
+    "seen": 1797480568.7233317,
+    "ast_hash": "da2d2ee5a5d1cb3c48b55ff4edcd4880",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-75.json": {
+    "mtime": 1797468782.9938211,
+    "seen": 1797480568.7233317,
+    "ast_hash": "27273ed3dfb90ac546195b9d3c55ec6b",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-76.json": {
+    "mtime": 1797468782.9948003,
+    "seen": 1797480568.7233317,
+    "ast_hash": "9b00fff575b81ccbc3b42482d1970386",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-79.json": {
+    "mtime": 1797468782.9957747,
+    "seen": 1797480568.7233317,
+    "ast_hash": "198291de74bbc7ff33fed2d753474cc4",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-80.json": {
+    "mtime": 1797468782.9967513,
+    "seen": 1797480568.7233317,
+    "ast_hash": "30268fcc66c7884b92c9db2e4d257b47",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-81.json": {
+    "mtime": 1797468782.997728,
+    "seen": 1797480568.7233317,
+    "ast_hash": "7b21ab054934340c9c6a3ea6c3de0c26",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-82.json": {
+    "mtime": 1797468782.9996812,
+    "seen": 1797480568.7233317,
+    "ast_hash": "031fc66445361741a4e331e468c8f0f6",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-83.json": {
+    "mtime": 1797468783.0006576,
+    "seen": 1797480568.7233317,
+    "ast_hash": "824e9b5098ee0916d6a25e7a801eac4e",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-84.json": {
+    "mtime": 1797468783.0016336,
+    "seen": 1797480568.7233317,
+    "ast_hash": "7d57e4cf773ede56a53fce9a02b377bf",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-85.json": {
+    "mtime": 1797468783.0026097,
+    "seen": 1797480568.7233317,
+    "ast_hash": "2bc5486ef3139dd05f3029d7b019d8a0",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-86.json": {
+    "mtime": 1797468783.0035844,
+    "seen": 1797480568.7233317,
+    "ast_hash": "c632b35fdc29419ffe5649c6d0e9150b",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-87.json": {
+    "mtime": 1797468783.0055385,
+    "seen": 1797480568.7233317,
+    "ast_hash": "42d09f29aa24d72531ad0d402692f320",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-88.json": {
+    "mtime": 1797468783.0065143,
+    "seen": 1797480568.7233317,
+    "ast_hash": "08cd40d5b89decae6ab3aecaf19056bf",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-89.json": {
+    "mtime": 1797468783.007492,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6fbc986346eb30393287937cf92e2808",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-90.json": {
+    "mtime": 1797468783.008466,
+    "seen": 1797480568.7233317,
+    "ast_hash": "46bddf20baffd19b6c0e357d6e60e644",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-91.json": {
+    "mtime": 1797468783.0094423,
+    "seen": 1797480568.7233317,
+    "ast_hash": "6509c8b780dc0413624a94645ef7037c",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-92.json": {
+    "mtime": 1797468783.0113945,
+    "seen": 1797480568.7233317,
+    "ast_hash": "94489de2d0dd04b8ce8075a49a3cced2",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-93.json": {
+    "mtime": 1797468783.0123725,
+    "seen": 1797480568.7233317,
+    "ast_hash": "cf8159c49dfc1a4d3488fd0aa4a6d66f",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-94.json": {
+    "mtime": 1797468783.0133474,
+    "seen": 1797480568.7233317,
+    "ast_hash": "fef8356431d4a70dd70360b23442ca30",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-95.json": {
+    "mtime": 1797468783.0143237,
+    "seen": 1797480568.7233317,
+    "ast_hash": "4108fbc3ea117f2b8ad31b9f8812e93d",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-96.json": {
+    "mtime": 1797468783.0152998,
+    "seen": 1797480568.7233317,
+    "ast_hash": "ee9cb169f4ed434be2fb17c6abf21920",
+    "semantic_hash": ""
+  },
+  "data/courses/41_-97.json": {
+    "mtime": 1797468783.017254,
+    "seen": 1797480568.724308,
+    "ast_hash": "b1811543c9e2e24d9bf537ccb14aeb1e",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-113.json": {
+    "mtime": 1797468783.0182307,
+    "seen": 1797480568.724308,
+    "ast_hash": "f208012c057ed45bf1f2b1a3c0495cdc",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-122.json": {
+    "mtime": 1797468783.0192072,
+    "seen": 1797480568.724308,
+    "ast_hash": "906e18996776be3feb2c49341e57f572",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-123.json": {
+    "mtime": 1797468783.0201817,
+    "seen": 1797480568.724308,
+    "ast_hash": "4ff50cb9d7f09317534a0f2a6c067af8",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-124.json": {
+    "mtime": 1797468783.0211577,
+    "seen": 1797480568.724308,
+    "ast_hash": "c5168d420b2cd130fa1ae386d5ec1a17",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-71.json": {
+    "mtime": 1797468783.0221336,
+    "seen": 1797480568.724308,
+    "ast_hash": "c21c84483c11dd866540d88a92c71627",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-72.json": {
+    "mtime": 1797468783.024086,
+    "seen": 1797480568.724308,
+    "ast_hash": "4f6de2cb1f000f4bfa91f484c89e5143",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-73.json": {
+    "mtime": 1797468783.025064,
+    "seen": 1797480568.724308,
+    "ast_hash": "1cb7b483578f27a0ab00e88028665bc7",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-74.json": {
+    "mtime": 1797468783.0260408,
+    "seen": 1797480568.724308,
+    "ast_hash": "25cd4422b360bde58a46f3a1ec4f1437",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-77.json": {
+    "mtime": 1797468783.0270154,
+    "seen": 1797480568.724308,
+    "ast_hash": "5cf2ebd29a32886f1f9e9328f17abeb2",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-79.json": {
+    "mtime": 1797468783.027993,
+    "seen": 1797480568.724308,
+    "ast_hash": "d0fa5193bddce27468c2652f246630d1",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-80.json": {
+    "mtime": 1797468783.0299454,
+    "seen": 1797480568.724308,
+    "ast_hash": "3e0db7e0b4ce91cb5d1f2ff05837f5ca",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-82.json": {
+    "mtime": 1797468783.0309207,
+    "seen": 1797480568.724308,
+    "ast_hash": "9afb82c26c8ca3c8122bbf5abec30d50",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-83.json": {
+    "mtime": 1797468783.0318985,
+    "seen": 1797480568.724308,
+    "ast_hash": "fb4673aeb10758ce9714a311cbcba680",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-84.json": {
+    "mtime": 1797468783.0338514,
+    "seen": 1797480568.724308,
+    "ast_hash": "4c0ed15819aa43c085e90657e6e11269",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-85.json": {
+    "mtime": 1797468783.0358038,
+    "seen": 1797480568.724308,
+    "ast_hash": "ece215cf24fb201bdfcc828e67a39f1c",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-86.json": {
+    "mtime": 1797468783.0367785,
+    "seen": 1797480568.724308,
+    "ast_hash": "8ad6bb895e326fa67c404a04b9c8b695",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-87.json": {
+    "mtime": 1797468783.0387323,
+    "seen": 1797480568.724308,
+    "ast_hash": "7d2812312ac634aaba89501b3026928b",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-88.json": {
+    "mtime": 1797468783.0397067,
+    "seen": 1797480568.724308,
+    "ast_hash": "8653bc666a2213b104cc65be2e55850d",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-89.json": {
+    "mtime": 1797468783.0416622,
+    "seen": 1797480568.724308,
+    "ast_hash": "9096fb97162605101e866f173c75bb0f",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-90.json": {
+    "mtime": 1797468783.043613,
+    "seen": 1797480568.724308,
+    "ast_hash": "e72a712b74de6ead46011d9b17d94ac2",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-91.json": {
+    "mtime": 1797468783.0445898,
+    "seen": 1797480568.724308,
+    "ast_hash": "5c0f946ad8d0919b34070011e1e63f5f",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-92.json": {
+    "mtime": 1797468783.0465412,
+    "seen": 1797480568.724308,
+    "ast_hash": "637f790c2ea54abd742f67ae68dc496a",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-93.json": {
+    "mtime": 1797468783.0475185,
+    "seen": 1797480568.724308,
+    "ast_hash": "89c45200cc52d77eb18567fb1c63be04",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-94.json": {
+    "mtime": 1797468783.0494714,
+    "seen": 1797480568.724308,
+    "ast_hash": "ca455b57dadb0d544e99878a10a35141",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-95.json": {
+    "mtime": 1797468783.0504463,
+    "seen": 1797480568.724308,
+    "ast_hash": "da70e3a67bad9f021403803f40679f98",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-96.json": {
+    "mtime": 1797468783.0523984,
+    "seen": 1797480568.724308,
+    "ast_hash": "c3a32f0f2d14de7db80863359662800f",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-97.json": {
+    "mtime": 1797468783.0533767,
+    "seen": 1797480568.724308,
+    "ast_hash": "c143d0d57e1f75f0dd5f814bbc290fe6",
+    "semantic_hash": ""
+  },
+  "data/courses/42_-98.json": {
+    "mtime": 1797468783.0787716,
+    "seen": 1797480568.724308,
+    "ast_hash": "67126302966afb85a8695bd584775dc5",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-112.json": {
+    "mtime": 1797468783.0807116,
+    "seen": 1797480568.724308,
+    "ast_hash": "dc18d9cac5aeda9b125e033943ede9fb",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-113.json": {
+    "mtime": 1797468783.0816894,
+    "seen": 1797480568.724308,
+    "ast_hash": "6b604ebc40ea98782fd9b959d1f90498",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-116.json": {
+    "mtime": 1797468783.0826657,
+    "seen": 1797480568.724308,
+    "ast_hash": "bb5f1682a095018ed7c7cf62a74dc253",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-117.json": {
+    "mtime": 1797468783.08364,
+    "seen": 1797480568.724308,
+    "ast_hash": "7601f21200f84b45236aa6fa8e06dc26",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-122.json": {
+    "mtime": 1797468783.0855942,
+    "seen": 1797480568.724308,
+    "ast_hash": "971762bb1da15476e0a53dc64d32438b",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-123.json": {
+    "mtime": 1797468783.0865707,
+    "seen": 1797480568.724308,
+    "ast_hash": "a8041e48063baf5e31c93f7d9a064824",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-124.json": {
+    "mtime": 1797468783.0875473,
+    "seen": 1797480568.724308,
+    "ast_hash": "36b015da7229193d029e18ce76cf3b88",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-71.json": {
+    "mtime": 1797468783.0885231,
+    "seen": 1797480568.724308,
+    "ast_hash": "3f3378f5e3a0aede05e73339c9d7a64f",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-72.json": {
+    "mtime": 1797468783.089499,
+    "seen": 1797480568.724308,
+    "ast_hash": "8a7f609a96f720f63eeed399317df6ad",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-73.json": {
+    "mtime": 1797468783.0914526,
+    "seen": 1797480568.724308,
+    "ast_hash": "37074059434e5b0c1767622a54cea199",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-74.json": {
+    "mtime": 1797468783.0924292,
+    "seen": 1797480568.724308,
+    "ast_hash": "45c3bfabaa8210864ef685f606d58fe7",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-76.json": {
+    "mtime": 1797468783.093403,
+    "seen": 1797480568.724308,
+    "ast_hash": "d131d8855602636c4c8c3a09de18fd36",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-78.json": {
+    "mtime": 1797468783.095355,
+    "seen": 1797480568.724308,
+    "ast_hash": "968ce0a2b00b302f51f367d50f3fb55b",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-79.json": {
+    "mtime": 1797468783.0963318,
+    "seen": 1797480568.724308,
+    "ast_hash": "2c413cb6b0be20612074cb17286a7e9a",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-80.json": {
+    "mtime": 1797468783.0973082,
+    "seen": 1797480568.724308,
+    "ast_hash": "a730a267f02c8c2471a2c9627ae3720a",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-81.json": {
+    "mtime": 1797468783.0982857,
+    "seen": 1797480568.724308,
+    "ast_hash": "2cbfa7a13f0cf83fd2799bf2aaa7981e",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-85.json": {
+    "mtime": 1797468783.0992622,
+    "seen": 1797480568.724308,
+    "ast_hash": "ec6e161f89f22814d7786124e6b4d8e8",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-86.json": {
+    "mtime": 1797468783.1012132,
+    "seen": 1797480568.724308,
+    "ast_hash": "01c22bfe58b52cc4f43e7e49a8b1d3f0",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-87.json": {
+    "mtime": 1797468783.1021905,
+    "seen": 1797480568.724308,
+    "ast_hash": "7456770df0ba70ece828ddb52edbaf2a",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-88.json": {
+    "mtime": 1797468783.1031682,
+    "seen": 1797480568.724308,
+    "ast_hash": "eeaf52b4471f83b11fddc88156e063c8",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-89.json": {
+    "mtime": 1797468783.1041436,
+    "seen": 1797480568.724308,
+    "ast_hash": "1f96926f6e69b27b408993067a645193",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-90.json": {
+    "mtime": 1797468783.1051197,
+    "seen": 1797480568.724308,
+    "ast_hash": "0b870c8dc6a7faae1b355426605d630f",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-91.json": {
+    "mtime": 1797468783.107072,
+    "seen": 1797480568.724308,
+    "ast_hash": "85997b7895bf3f41e98f1dd2fc8d95db",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-92.json": {
+    "mtime": 1797468783.1080477,
+    "seen": 1797480568.724308,
+    "ast_hash": "06f31402d08381e77e42b6d24406c485",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-93.json": {
+    "mtime": 1797468783.1090252,
+    "seen": 1797480568.724308,
+    "ast_hash": "cdd3c8256ebb839a6d60578a21cd2703",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-94.json": {
+    "mtime": 1797468783.1100008,
+    "seen": 1797480568.724308,
+    "ast_hash": "0e5e098bcfc52419101509142b30b444",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-96.json": {
+    "mtime": 1797468783.111952,
+    "seen": 1797480568.724308,
+    "ast_hash": "69a3b011e607e00f4bc814b0019ec6f9",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-97.json": {
+    "mtime": 1797468783.1129317,
+    "seen": 1797480568.724308,
+    "ast_hash": "6edce3bad6ea58e470c1ecb6dc0f7362",
+    "semantic_hash": ""
+  },
+  "data/courses/43_-99.json": {
+    "mtime": 1797468783.113907,
+    "seen": 1797480568.724308,
+    "ast_hash": "6af18a0b95cd1f2b5c874e060f13f23c",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-104.json": {
+    "mtime": 1797468783.1158597,
+    "seen": 1797480568.724308,
+    "ast_hash": "10bef8558be099868d8962fa40fb5c1c",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-106.json": {
+    "mtime": 1797468783.116841,
+    "seen": 1797480568.724308,
+    "ast_hash": "71dac6989caaa5678caa52a204e29d65",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-107.json": {
+    "mtime": 1797468783.11781,
+    "seen": 1797480568.724308,
+    "ast_hash": "2203a4101c27904b45b220f3a0b58fb6",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-115.json": {
+    "mtime": 1797468783.1187863,
+    "seen": 1797480568.724308,
+    "ast_hash": "ef902575717ceb8c9400b527c8312d5e",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-119.json": {
+    "mtime": 1797468783.1197622,
+    "seen": 1797480568.724308,
+    "ast_hash": "8cdc079d3443d9d1925e50971510ec9e",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-122.json": {
+    "mtime": 1797468783.1217148,
+    "seen": 1797480568.724308,
+    "ast_hash": "d4ffcb64b22934d161b8e79ae30eb722",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-123.json": {
+    "mtime": 1797468783.1226914,
+    "seen": 1797480568.724308,
+    "ast_hash": "93809e249181c5cf550b45753a945d02",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-124.json": {
+    "mtime": 1797468783.1236672,
+    "seen": 1797480568.724308,
+    "ast_hash": "cc6f8c3dc5ddc19051ca5b1818a888a4",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-125.json": {
+    "mtime": 1797468783.12562,
+    "seen": 1797480568.724308,
+    "ast_hash": "8a57a91e2fda602c3b4e879b32e6c64b",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-69.json": {
+    "mtime": 1797468783.126597,
+    "seen": 1797480568.724308,
+    "ast_hash": "ddfa6c54abfa15004d0e30319805cdec",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-70.json": {
+    "mtime": 1797468783.1275728,
+    "seen": 1797480568.724308,
+    "ast_hash": "fa1c2e3ee52b46bf70f26344e12877fd",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-71.json": {
+    "mtime": 1797468783.1295252,
+    "seen": 1797480568.724308,
+    "ast_hash": "47a9c0e8bc6694a648473d34744e45b0",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-73.json": {
+    "mtime": 1797468783.1305025,
+    "seen": 1797480568.724308,
+    "ast_hash": "a4799e025236771c064412bc6c0aee00",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-74.json": {
+    "mtime": 1797468783.1314783,
+    "seen": 1797480568.724308,
+    "ast_hash": "752c17dc633d4e46e0ebc35c77b04677",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-79.json": {
+    "mtime": 1797468783.1334307,
+    "seen": 1797480568.724308,
+    "ast_hash": "42161492f0e6f9921788932033639f9d",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-84.json": {
+    "mtime": 1797468783.1344068,
+    "seen": 1797480568.724308,
+    "ast_hash": "cc8af8d8b504e871d8109aea2ce0b726",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-86.json": {
+    "mtime": 1797468783.1353831,
+    "seen": 1797480568.724308,
+    "ast_hash": "d7199316f5808197c916615c269e760e",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-87.json": {
+    "mtime": 1797468783.1363592,
+    "seen": 1797480568.724308,
+    "ast_hash": "fb545ff47a47746299f96bedcaccef23",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-88.json": {
+    "mtime": 1797468783.1383116,
+    "seen": 1797480568.724308,
+    "ast_hash": "463941987503fe1fc425895292872fb8",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-89.json": {
+    "mtime": 1797468783.140265,
+    "seen": 1797480568.724308,
+    "ast_hash": "e6b905ca4baaa8fe94e12ec543201e9b",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-90.json": {
+    "mtime": 1797468783.1412427,
+    "seen": 1797480568.724308,
+    "ast_hash": "a37696c46e931e3fbd8905361a942a96",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-91.json": {
+    "mtime": 1797468783.1422174,
+    "seen": 1797480568.724308,
+    "ast_hash": "e6390dc2527a31a4c7a96b0cd49e7f20",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-92.json": {
+    "mtime": 1797468783.1431959,
+    "seen": 1797480568.724308,
+    "ast_hash": "debedb5f48d06e306699c0a87c96ffae",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-93.json": {
+    "mtime": 1797468783.1451478,
+    "seen": 1797480568.724308,
+    "ast_hash": "1026528634a5067810ede3cd3b6996ad",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-94.json": {
+    "mtime": 1797468783.1461241,
+    "seen": 1797480568.724308,
+    "ast_hash": "69f22cdcefdbf7bd806f42b3e3bd8801",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-95.json": {
+    "mtime": 1797468783.1471007,
+    "seen": 1797480568.724308,
+    "ast_hash": "b6b825b4e5c6e1cab4759abe3ced04fa",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-96.json": {
+    "mtime": 1797468783.1480765,
+    "seen": 1797480568.724308,
+    "ast_hash": "81038fc90364884023c1cdc0fc977f35",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-97.json": {
+    "mtime": 1797468783.149053,
+    "seen": 1797480568.724308,
+    "ast_hash": "c333f6480925f5d361e10086dccd2c72",
+    "semantic_hash": ""
+  },
+  "data/courses/44_-98.json": {
+    "mtime": 1797468783.1510038,
+    "seen": 1797480568.724308,
+    "ast_hash": "90cbeb50562d63693bad5e0144911e74",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-107.json": {
+    "mtime": 1797468783.1519818,
+    "seen": 1797480568.724308,
+    "ast_hash": "50a2ea5abd467cd2ac872c4f1aa9e1e8",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-108.json": {
+    "mtime": 1797468783.1529586,
+    "seen": 1797480568.724308,
+    "ast_hash": "23712438281549776b0e8886f5d73eed",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-109.json": {
+    "mtime": 1797468783.1539328,
+    "seen": 1797480568.724308,
+    "ast_hash": "d410056124cf14bdf2c1ab165dabbf60",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-110.json": {
+    "mtime": 1797468783.1549106,
+    "seen": 1797480568.724308,
+    "ast_hash": "bdd9876934d1fb456b61f70c37bfe66e",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-111.json": {
+    "mtime": 1797468783.1558867,
+    "seen": 1797480568.724308,
+    "ast_hash": "f5231c791f7ef8f3007a8f86a8b0d7fd",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-112.json": {
+    "mtime": 1797468783.1578386,
+    "seen": 1797480568.724308,
+    "ast_hash": "aa359be4505cbf756be844c78f2907c1",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-113.json": {
+    "mtime": 1797468783.1597922,
+    "seen": 1797480568.724308,
+    "ast_hash": "3519a99351afb9abc487d474f7e2e896",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-117.json": {
+    "mtime": 1797468783.1607683,
+    "seen": 1797480568.724308,
+    "ast_hash": "e036fcfcebbbeeb944e3537d5d17e3e9",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-120.json": {
+    "mtime": 1797468783.161743,
+    "seen": 1797480568.724308,
+    "ast_hash": "cb10e3fe1812a034a4561f6626fc6b3e",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-121.json": {
+    "mtime": 1797468783.1627195,
+    "seen": 1797480568.724308,
+    "ast_hash": "79fb0071b59838c687637b06fa8fd8f1",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-122.json": {
+    "mtime": 1797468783.164674,
+    "seen": 1797480568.725284,
+    "ast_hash": "fb4127d01b74c5b3840246124d46560e",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-123.json": {
+    "mtime": 1797468783.1666262,
+    "seen": 1797480568.725284,
+    "ast_hash": "7c8a08300cf41334d5e0e1dab88fd647",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-124.json": {
+    "mtime": 1797468783.1676009,
+    "seen": 1797480568.725284,
+    "ast_hash": "5b2d393464f1d05ede5cac85f2905740",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-67.json": {
+    "mtime": 1797468783.1685767,
+    "seen": 1797480568.725284,
+    "ast_hash": "a0f82a2d86a8c666ad53cbb2ce40ed28",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-74.json": {
+    "mtime": 1797468783.169553,
+    "seen": 1797480568.725284,
+    "ast_hash": "c24ecf3b5b19aa6f06fdca8c11b97c90",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-75.json": {
+    "mtime": 1797468783.1715078,
+    "seen": 1797480568.725284,
+    "ast_hash": "acee3319f930982576f6c2831f78a4eb",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-77.json": {
+    "mtime": 1797468783.1724837,
+    "seen": 1797480568.725284,
+    "ast_hash": "e665f9a8309e4beee51b114cee0071e1",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-80.json": {
+    "mtime": 1797468783.1734605,
+    "seen": 1797480568.725284,
+    "ast_hash": "2abbdfb27e217eb576e3fb84d2e263d3",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-85.json": {
+    "mtime": 1797468783.1744368,
+    "seen": 1797480568.725284,
+    "ast_hash": "891112b9742dfb9f8ca28b6f3493dfc4",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-88.json": {
+    "mtime": 1797468783.1754127,
+    "seen": 1797480568.725284,
+    "ast_hash": "64dbed823ad3fa9f6c3e3d9e50cf78f6",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-90.json": {
+    "mtime": 1797468783.1763887,
+    "seen": 1797480568.725284,
+    "ast_hash": "cd29efc755db18fc7b9e0b46110490f6",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-93.json": {
+    "mtime": 1797468783.1783414,
+    "seen": 1797480568.725284,
+    "ast_hash": "e4db5c44f76f43cea87e6972902e8c03",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-94.json": {
+    "mtime": 1797468783.1793175,
+    "seen": 1797480568.725284,
+    "ast_hash": "56210a18f0cb48b7041494ecbf505c37",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-95.json": {
+    "mtime": 1797468783.1812685,
+    "seen": 1797480568.725284,
+    "ast_hash": "45aab7c3e61bb8300483b291cd934022",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-96.json": {
+    "mtime": 1797468783.182247,
+    "seen": 1797480568.725284,
+    "ast_hash": "9569f99598b156d3426f9381865b496e",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-97.json": {
+    "mtime": 1797468783.1832213,
+    "seen": 1797480568.725284,
+    "ast_hash": "f41ba2b95dad0941a339aefd21edc650",
+    "semantic_hash": ""
+  },
+  "data/courses/45_-99.json": {
+    "mtime": 1797468783.184198,
+    "seen": 1797480568.725284,
+    "ast_hash": "a6ba67fbe9ebd731279f85c020d67df9",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-104.json": {
+    "mtime": 1797468783.185174,
+    "seen": 1797480568.725284,
+    "ast_hash": "ad899cd63547c43dc671d957a02835ed",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-113.json": {
+    "mtime": 1797468783.1861515,
+    "seen": 1797480568.725284,
+    "ast_hash": "36397833d799a25ff5bfeb4a3cc751e2",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-114.json": {
+    "mtime": 1797468783.1881032,
+    "seen": 1797480568.725284,
+    "ast_hash": "6f35ac5a22cf2501cd36430ed4701753",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-115.json": {
+    "mtime": 1797468783.1890802,
+    "seen": 1797480568.725284,
+    "ast_hash": "ae90d6d71add60bcf1d155d9386b9bef",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-119.json": {
+    "mtime": 1797468783.1900573,
+    "seen": 1797480568.725284,
+    "ast_hash": "ba9f5ec6ea59a2dcaa442962dc7229f9",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-121.json": {
+    "mtime": 1797468783.1910331,
+    "seen": 1797480568.725284,
+    "ast_hash": "8449701a7177f7ff89016787966190c6",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-123.json": {
+    "mtime": 1797468783.1920094,
+    "seen": 1797480568.725284,
+    "ast_hash": "aa8c1029df4e7b3b9fc59bb0913c9fe5",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-124.json": {
+    "mtime": 1797468783.1939619,
+    "seen": 1797480568.725284,
+    "ast_hash": "93d7228a5114342f452c46d85461e93c",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-125.json": {
+    "mtime": 1797468783.1949382,
+    "seen": 1797480568.725284,
+    "ast_hash": "d5f0ca86be5470d53149e6b1a9ffc376",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-68.json": {
+    "mtime": 1797468783.195913,
+    "seen": 1797480568.725284,
+    "ast_hash": "73d24278322d26693185dd78ea38952c",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-82.json": {
+    "mtime": 1797468783.1968908,
+    "seen": 1797480568.725284,
+    "ast_hash": "96cab35684727a142264c81984a4194d",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-88.json": {
+    "mtime": 1797468783.1978674,
+    "seen": 1797480568.725284,
+    "ast_hash": "bb09834fe6797da83d7b53da5ed873ca",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-93.json": {
+    "mtime": 1797468783.1998196,
+    "seen": 1797480568.725284,
+    "ast_hash": "7da953edbdea9c3248750d2ffb564f49",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-95.json": {
+    "mtime": 1797468783.200796,
+    "seen": 1797480568.725284,
+    "ast_hash": "4aefc40a053faabceaec13472f429691",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-96.json": {
+    "mtime": 1797468783.2017725,
+    "seen": 1797480568.725284,
+    "ast_hash": "cb7cb082c904f96d4970eb62a9547e0a",
+    "semantic_hash": ""
+  },
+  "data/courses/46_-97.json": {
+    "mtime": 1797468783.203724,
+    "seen": 1797480568.725284,
+    "ast_hash": "4eef761436022a1f02adfeedbefc9b87",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-105.json": {
+    "mtime": 1797468783.2047012,
+    "seen": 1797480568.725284,
+    "ast_hash": "5e5eaef280345beecb7c8c93d2ec0a21",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-112.json": {
+    "mtime": 1797468783.2056787,
+    "seen": 1797480568.725284,
+    "ast_hash": "626522927d0f6d0e5f7d34442ff42fdd",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-114.json": {
+    "mtime": 1797468783.2066524,
+    "seen": 1797480568.725284,
+    "ast_hash": "2ad95dc1a9ea634a26b0f5777fab1d11",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-115.json": {
+    "mtime": 1797468783.2076287,
+    "seen": 1797480568.725284,
+    "ast_hash": "924816a9ab9c1ba8f818b1da4c2b435b",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-117.json": {
+    "mtime": 1797468783.2086048,
+    "seen": 1797480568.725284,
+    "ast_hash": "6165a217282add7bc413968b6a8ac8a8",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-118.json": {
+    "mtime": 1797468783.2105594,
+    "seen": 1797480568.725284,
+    "ast_hash": "c5e5865bf20284bcb6c038dc3e404da5",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-121.json": {
+    "mtime": 1797468783.2115355,
+    "seen": 1797480568.725284,
+    "ast_hash": "ce9f35afadc11691e4335411ca0c5212",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-122.json": {
+    "mtime": 1797468783.2125103,
+    "seen": 1797480568.725284,
+    "ast_hash": "31a0312c099fa56ab567e0361c189be5",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-123.json": {
+    "mtime": 1797468783.213486,
+    "seen": 1797480568.725284,
+    "ast_hash": "5f5fb270fd0850e3f533661724c2a598",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-124.json": {
+    "mtime": 1797468783.2154403,
+    "seen": 1797480568.725284,
+    "ast_hash": "75a1c803bb2504253470237bb85897ec",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-88.json": {
+    "mtime": 1797468783.2164166,
+    "seen": 1797480568.725284,
+    "ast_hash": "02742961de8d22f681362a4791e2c3fb",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-89.json": {
+    "mtime": 1797468783.2173936,
+    "seen": 1797480568.725284,
+    "ast_hash": "91b71686c370a5ead3c8a68d6adcfd43",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-93.json": {
+    "mtime": 1797468783.2183695,
+    "seen": 1797480568.725284,
+    "ast_hash": "14b5e20587166a65ada02e80f360cc58",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-94.json": {
+    "mtime": 1797468783.2193453,
+    "seen": 1797480568.725284,
+    "ast_hash": "fc973027e90d861f16dbee40a836bb28",
+    "semantic_hash": ""
+  },
+  "data/courses/47_-95.json": {
+    "mtime": 1797468783.2203217,
+    "seen": 1797480568.725284,
+    "ast_hash": "b4a85967103129881924e086785cfeef",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-110.json": {
+    "mtime": 1797468783.2212977,
+    "seen": 1797480568.725284,
+    "ast_hash": "d5bf3230bcfb18730a4f5647559dbbcc",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-115.json": {
+    "mtime": 1797468783.2232492,
+    "seen": 1797480568.725284,
+    "ast_hash": "dfdabd15e5d3851487fe693602be1593",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-116.json": {
+    "mtime": 1797468783.224227,
+    "seen": 1797480568.725284,
+    "ast_hash": "2440d3167b29446249c8536884de054b",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-117.json": {
+    "mtime": 1797468783.2252018,
+    "seen": 1797480568.725284,
+    "ast_hash": "2a110885153032fddd501bdfb74b79ff",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-123.json": {
+    "mtime": 1797468783.2261796,
+    "seen": 1797480568.725284,
+    "ast_hash": "6dceb4fd326006d297efdb39cb3bfc87",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-124.json": {
+    "mtime": 1797468783.2271554,
+    "seen": 1797480568.725284,
+    "ast_hash": "61bac13572cbe8c9def0d8b1383794ab",
+    "semantic_hash": ""
+  },
+  "data/courses/48_-98.json": {
+    "mtime": 1797468783.2281313,
+    "seen": 1797480568.725284,
+    "ast_hash": "f0adf973495932c97c935a51acfbf993",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-103.json": {
+    "mtime": 1797468783.2300828,
+    "seen": 1797480568.725284,
+    "ast_hash": "ab959e51936b7d8f87cd40af00df5cba",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-108.json": {
+    "mtime": 1797468783.2310605,
+    "seen": 1797480568.725284,
+    "ast_hash": "2534f13c270bffb0bbd84e824cbdaac2",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-113.json": {
+    "mtime": 1797468783.2320375,
+    "seen": 1797480568.725284,
+    "ast_hash": "983938d100fb27e80054fecefec66420",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-117.json": {
+    "mtime": 1797468783.2330136,
+    "seen": 1797480568.725284,
+    "ast_hash": "0cf8d1ca465efcff4b66b5fd41474598",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-120.json": {
+    "mtime": 1797468783.2339895,
+    "seen": 1797480568.725284,
+    "ast_hash": "bbf34ea5b950b8ead281b30c34ac40c0",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-123.json": {
+    "mtime": 1797468783.2359405,
+    "seen": 1797480568.725284,
+    "ast_hash": "c44beacc10e397fb4b372b2d49281217",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-124.json": {
+    "mtime": 1797468783.236918,
+    "seen": 1797480568.725284,
+    "ast_hash": "9068e0984baeb52770044812701a0676",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-125.json": {
+    "mtime": 1797468783.2378933,
+    "seen": 1797480568.725284,
+    "ast_hash": "bad40f20bc139d970eec09644c2e3f2a",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-95.json": {
+    "mtime": 1797468783.23887,
+    "seen": 1797480568.725284,
+    "ast_hash": "128f1cde873f7200853e75ed1e6110f9",
+    "semantic_hash": ""
+  },
+  "data/courses/49_-98.json": {
+    "mtime": 1797468783.239846,
+    "seen": 1797480568.725284,
+    "ast_hash": "a5236d401fa9f44822d0deb8703073c8",
+    "semantic_hash": ""
+  },
+  "data/courses/54_-133.json": {
+    "mtime": 1797468783.2417998,
+    "seen": 1797480568.725284,
+    "ast_hash": "fe587450ac8b6d433d616c281b30057d",
+    "semantic_hash": ""
+  },
+  "data/courses/60_-135.json": {
+    "mtime": 1797468783.2427762,
+    "seen": 1797480568.725284,
+    "ast_hash": "6bc02cf385057b010602e2653e82997c",
+    "semantic_hash": ""
+  },
+  "data/courses/60_-150.json": {
+    "mtime": 1797468783.244729,
+    "seen": 1797480568.725284,
+    "ast_hash": "008921a40201cad0bb5f6d1e23c0d823",
+    "semantic_hash": ""
+  },
+  "data/courses/60_-152.json": {
+    "mtime": 1797468783.2457037,
+    "seen": 1797480568.725284,
+    "ast_hash": "b8a58d2563253e4f3901f148c54e1a98",
+    "semantic_hash": ""
+  },
+  "data/courses/61_-148.json": {
+    "mtime": 1797468783.24668,
+    "seen": 1797480568.725284,
+    "ast_hash": "060aac044a2c1a18880665e1a967a68b",
+    "semantic_hash": ""
+  },
+  "data/courses/61_-150.json": {
+    "mtime": 1797468783.2486398,
+    "seen": 1797480568.725284,
+    "ast_hash": "6474a2df5d93b26e27f21b85c36f9056",
+    "semantic_hash": ""
+  },
+  "data/courses/61_-151.json": {
+    "mtime": 1797468783.2496083,
+    "seen": 1797480568.725284,
+    "ast_hash": "1938cc7c7833f1f909c990ad198e5d95",
+    "semantic_hash": ""
+  },
+  "data/courses/64_-148.json": {
+    "mtime": 1797468783.2515638,
+    "seen": 1797480568.725284,
+    "ast_hash": "48eb27102481109181963d3b3b6cddc3",
+    "semantic_hash": ""
+  },
+  "data/courses/index.json": {
+    "mtime": 1797468783.2525382,
+    "seen": 1797480568.725284,
+    "ast_hash": "ddb497ca9c62e4eb0080a300af3eace6",
+    "semantic_hash": ""
+  },
+  "flight.js": {
+    "mtime": 1797471697.6366508,
+    "seen": 1797480568.725284,
+    "ast_hash": "f2b03467de123429a4879571a07adb97",
+    "semantic_hash": ""
+  },
+  "geo.js": {
+    "mtime": 1797478901.765108,
+    "seen": 1797480568.725284,
+    "ast_hash": "07fb0dc597b8089cab164b7eb37ef95d",
+    "semantic_hash": ""
+  },
+  "motion.js": {
+    "mtime": 1797470821.7920291,
+    "seen": 1797480568.725284,
+    "ast_hash": "ffe878d5060fe5f896fe4fb7195733d0",
+    "semantic_hash": ""
+  },
+  "sw.js": {
+    "mtime": 1797469319.8884504,
+    "seen": 1797480568.725284,
+    "ast_hash": "3a1331a60b27c1b2d4b5409a7570fa9d",
+    "semantic_hash": ""
+  },
+  "tools/build_courses.py": {
+    "mtime": 1797468783.2847552,
+    "seen": 1797480568.725284,
+    "ast_hash": "1d76d6e711fd68d1b6465e59250149fe",
+    "semantic_hash": ""
+  },
+  "tools/fetch_overpass.py": {
+    "mtime": 1797468783.285733,
+    "seen": 1797480568.725284,
+    "ast_hash": "ebdf7156640065a041c723724d4ad4eb",
+    "semantic_hash": ""
+  },
+  "tools/local_courses.json": {
+    "mtime": 1797468783.2876837,
+    "seen": 1797480568.725284,
+    "ast_hash": "911eded8f743f4f24fb3178b42d53106",
+    "semantic_hash": ""
+  },
+  "tools/local_courses.py": {
+    "mtime": 1797468783.2886622,
+    "seen": 1797480568.725284,
+    "ast_hash": "a16e23caf27a3ff879d7dc065aa1a052",
+    "semantic_hash": ""
+  },
+  "vendor/leaflet.js": {
+    "mtime": 1797468783.292566,
+    "seen": 1797480568.725284,
+    "ast_hash": "f7a3fe98f3eb12ae0e6cff8019a0a672",
+    "semantic_hash": ""
+  },
+  "icons/apple-touch-icon.png": {
+    "mtime": 1797468783.2681599,
+    "seen": 1797480568.725284,
+    "ast_hash": "77f49978b36a0f6281d3eaabc159b750",
+    "semantic_hash": ""
+  },
+  "icons/contours.svg": {
+    "mtime": 1797468783.2701125,
+    "seen": 1797480568.725284,
+    "ast_hash": "0fb5a8b233f68bd8eebcff31ca1ad918",
+    "semantic_hash": ""
+  },
+  "icons/icon-192.png": {
+    "mtime": 1797468783.2710886,
+    "seen": 1797480568.725284,
+    "ast_hash": "cbdd185d84164dfd00d85402df38a2de",
+    "semantic_hash": ""
+  },
+  "icons/icon-512.png": {
+    "mtime": 1797468783.2730398,
+    "seen": 1797480568.725284,
+    "ast_hash": "4d0cf4580b4d53c4b9e5d59f05070f90",
+    "semantic_hash": ""
+  },
+  "icons/icon.svg": {
+    "mtime": 1797468783.2740166,
+    "seen": 1797480568.725284,
+    "ast_hash": "00bdf7ebf91b1396236f35a389c5c71e",
     "semantic_hash": ""
   }
 }
