@@ -757,3 +757,6 @@ body.laying #cHoles, body.laying .cinfo, body.laying #courseDetail .fine, body.l
 .holesvg image.sat { opacity: 0; transition: opacity .6s ease; }
 .holesvg image.sat.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .holesvg image.sat { transition: none; } }
+.nolay { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.nolay p { margin: 0; color: rgb(255 255 255 / .82); font-size: 15px; }
+.nolay .btn { flex: none; min-height: 42px; font-size: 15px; }

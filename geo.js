@@ -269,6 +269,26 @@
     return out;
   }
 
+  // A north-up photo of the ground around a spot, for holes nobody has laid out yet.
+  function areaSVG(center, me, w = 340, hgt = 230, spanM = 360) {
+    const lat0 = center[0], lon0 = center[1], KX = Math.cos(rad(lat0)) * 111320, KY = 110540;
+    const sc = hgt / spanM, hw = w / 2 / sc, hh = spanM / 2;
+    const W = lon0 - hw / KX, E = lon0 + hw / KX, S = lat0 - hh / KY, N = lat0 + hh / KY;
+    const px = Math.min(1600, Math.round(hw * 2 * 2.4)), url = satImage(W, S, E, N, px, Math.round(px * hgt / w));
+    const at = (lat, lon) => [w / 2 + (lon - lon0) * KX * sc, hgt / 2 - (lat - lat0) * KY * sc];
+    let tiles = "";
+    for (let x = Math.floor(tileX(W, TZ)); x <= Math.floor(tileX(E, TZ)); x++)
+      for (let y = Math.floor(tileY(N, TZ)); y <= Math.floor(tileY(S, TZ)); y++) {
+        const [x0, y0] = at(tileLat(y, TZ), tileLon(x, TZ)), [x1, y1] = at(tileLat(y + 1, TZ), tileLon(x + 1, TZ));
+        tiles += `<image class="satlo" href="${TILES.replace("{z}", TZ).replace("{y}", y).replace("{x}", x)}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1 - x0 + .6).toFixed(1)}" height="${(y1 - y0 + .6).toFixed(1)}" preserveAspectRatio="none"/>`;
+      }
+    let dot = "";
+    if (me) { const [mx, my] = at(me[0], me[1]); if (mx > 0 && mx < w && my > 0 && my < hgt) dot = `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" class="me-halo"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" class="me"/>`; }
+    return `<svg viewBox="0 0 ${w} ${hgt}" class="holesvg withsat" role="img" aria-label="Satellite photo of the course">
+      <rect width="${w}" height="${hgt}" class="satbg"/><g class="satg" data-k="${url}">${tiles}<image class="sat" href="${url}" x="0" y="0" width="${w}" height="${hgt}" preserveAspectRatio="none"/></g><rect width="${w}" height="${hgt}" class="satshade"/>
+      ${dot}<text x="${w - 8}" y="${hgt - 8}" class="satcredit" text-anchor="end">${SAT_CREDIT}</text></svg>`;
+  }
+
   function holeSVG(h, me, w = 320, hgt = 200, sat = false) {
     if (!h || !h.tee || !h.basket) return "";
     const pts = (h.path || [h.tee, h.basket]).slice();
@@ -314,5 +334,5 @@
       ${meDot}${sat ? `<text x="${w - 8}" y="${hgt - 8}" class="satcredit" text-anchor="end">${SAT_CREDIT}</text>` : ""}</svg>`;
   }
 
-  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, satLayer, satUrls, SAT_CREDIT };
+  window.PCGeo = { dist, bearing, setUnits, getUnits, short, shortU, far, watch, once, current, nearby, holes, place, byName, holeSVG, areaSVG, satLayer, satUrls, SAT_CREDIT };
 })();

@@ -900,7 +900,8 @@
   function holeGeo(r, h) {
     const c = r.courseId && db.courses[r.courseId];
     const base = c && c.map ? c.map.holes.find(x => x.n === h + 1) : null;
-    const fix = (db.pins[lk(r.course, r.layout)] || {})[h] || {};
+    // A named layout's own pins first, then the course's main layout from the course page.
+    const fix = (db.pins[lk(r.course, r.layout)] || {})[h] || (r.layout ? (db.pins[lk(r.course, "")] || {})[h] : null) || {};
     if (!base && !fix.tee && !fix.basket) return null;
     const g = Object.assign({ n: h + 1 }, base || {});
     if (fix.tee || fix.basket) {
@@ -951,14 +952,23 @@
     const f = live.fix, me = f && f.ll, u = G.shortU();
     $("#lenBox").innerHTML = g && g.len ? `<span class="k">Length</span><span class="lv">${G.short(g.len)}<small>${u}</small></span>` : "";
     const drawn = !!(g && g.tee && g.basket);
-    $("#holeMap").hidden = !drawn;
+    // No layout for this hole yet: show the ground around you (or the course) and offer to lay it out.
+    const rc = r.courseId && db.courses[r.courseId];
+    let spot = null;
+    if (!drawn && rc && rc.ll && db.settings.sat !== false) {
+      spot = me && G.dist(me, rc.ll) < 1500 ? [Math.round(me[0] / 0.0009) * 0.0009, Math.round(me[1] / 0.0011) * 0.0011] : rc.ll;
+    }
     const hm = $("#holeMap"), oldG = hm.querySelector("g.satg");
-    hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 230, db.settings.sat !== false) : "";
+    hm.hidden = !drawn && !spot;
+    hm.innerHTML = drawn ? G.holeSVG(g, me, 340, 230, db.settings.sat !== false)
+      : spot ? G.areaSVG(spot, me) + `<div class="nolay"><p>Hole ${ui.hole + 1} isn't laid out yet.</p><button type="button" class="btn onpine" id="layHere">Lay out hole ${ui.hole + 1}</button></div>` : "";
     // Keep the photo that's already on screen when only your dot moved, so it doesn't blink on every GPS update.
     const newG = hm.querySelector("g.satg");
-    if (oldG && newG && oldG.dataset.k === newG.dataset.k) { oldG.setAttribute("transform", newG.getAttribute("transform")); newG.replaceWith(oldG); }
+    if (oldG && newG && oldG.dataset.k === newG.dataset.k) { if (newG.hasAttribute("transform")) oldG.setAttribute("transform", newG.getAttribute("transform")); newG.replaceWith(oldG); }
     else if (newG) { const im = newG.querySelector("image.sat"); im.addEventListener("load", () => im.classList.add("on"), { once: true }); }
     if (drawn && db.settings.sat !== false) prefetchSat(r);
+    const lh = $("#layHere");
+    if (lh) lh.onclick = () => { ui.layAt = { id: rc.id, n: ui.hole + 1 }; location.hash = "#course/" + encodeURIComponent(rc.id); };
     const key = r.id + ":" + ui.hole;
     if (drawn && ui.drawn !== key) { ui.drawn = key; ui.drawT = performance.now(); }
     // GPS updates redraw the map, so pick the drawing up where it was rather than restarting or dropping it.
@@ -1312,6 +1322,7 @@
     $("#cFav").onclick = () => { db.favs = db.favs.includes(c.id) ? db.favs.filter(x => x !== c.id) : [c.id, ...db.favs]; save(); renderCourse(id); };
     drawCourseMap(c);
     renderCourseHoles(c);
+    if (ui.layAt && ui.layAt.id === c.id) { const n = ui.layAt.n; ui.layAt = null; setTimeout(() => startLayout(c, n), 50); }
     if (!c.map || Date.now() - new Date(c.map.fetched) > MAP_TTL) {
       $("#cHoles").innerHTML = `<p class="loading">Loading the holes</p><div class="busy dark" aria-hidden="true"><i></i></div>`;
       loadCourseMap(c.id).then(() => { if (location.hash === "#course/" + encodeURIComponent(c.id)) { drawCourseMap(c); renderCourseHoles(c); } })
@@ -1375,7 +1386,7 @@
     // Frame the holes when the map has them, so the numbers stay readable in a big park.
     const frame = pts.length > 1 ? pts : opts;
     if (frame.length > 1) cmap.fitBounds(L.latLngBounds(frame), { padding: [28, 28], maxZoom: 18 });
-    else { cmap.setView(c.ll, 17); L.marker(c.ll, { icon: L.divIcon({ className: "mk-basket", html: `<span>&bull;</span>`, iconSize: [26, 26] }) }).addTo(cmap); }
+    else { cmap.setView(c.ll, 16); L.marker(c.ll, { icon: L.divIcon({ className: "mk-basket", html: `<span>&bull;</span>`, iconSize: [26, 26] }) }).addTo(cmap); }
     const f = live.fix || (G.current && G.current());
     if (f && f.ll && G.dist(f.ll, c.ll) < 5000) L.circleMarker(f.ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#2a7de1", fillOpacity: 1 }).addTo(cmap);
   }
@@ -1383,10 +1394,10 @@
   // ---------- Laying out holes on the photo ----------
   const lay = { c: null, n: 1, layer: null, stopGps: null, fix: null };
   const layFix = () => { const key = lk(lay.c.name, ""); db.pins[key] = db.pins[key] || {}; return db.pins[key]; };
-  function startLayout(c) {
+  function startLayout(c, n) {
     lay.c = c; const hs = layoutHoles(c);
     const firstOpen = hs.find(h => !h.tee || !h.basket);
-    lay.n = firstOpen ? firstOpen.n : hs.length ? Math.min(hs.length + 1, 36) : 1;
+    lay.n = n || (firstOpen ? firstOpen.n : hs.length ? Math.min(hs.length + 1, 36) : 1);
     document.body.classList.add("laying");
     $(".cmapwrap").insertAdjacentHTML("afterend", `<div class="laybar" id="layBar" role="region" aria-label="Lay out the holes"></div>`);
     db.settings.sat = true; save(); setBase(c);
