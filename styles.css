@@ -952,3 +952,4 @@ body.laying main { padding-bottom: 0; }
 /* Course name is a flush tab in the top left corner of the hole photo, clear of the imagery credit and the markers. */
 .sign-map { position: relative; }
 .sign-map[data-course]:not([data-course=""])::after { content: attr(data-course); position: absolute; left: 0; top: 0; max-width: 72%; padding: 5px 12px 6px max(12px, env(safe-area-inset-left, 0px)); border-radius: 0 0 10px 0; background: var(--pine); color: var(--pine-ink); font: 600 13px/1.2 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.recs .card:not(:first-child) h3, .recs .card:not(:first-child) .dist { align-self: baseline; }
