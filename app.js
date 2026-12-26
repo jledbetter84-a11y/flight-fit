@@ -32,6 +32,17 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const lk = (course, layout) => (course.trim().toLowerCase() + "||" + (layout || "").trim().toLowerCase());
 
+  // ---------- Light and dark ----------
+  // Dark unless someone picks light. index.html applies the saved choice before the page paints.
+  const root = document.documentElement;
+  const themeLabel = () => $("#themeBtn").setAttribute("aria-label", root.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+  $("#themeBtn").addEventListener("click", () => {
+    if (root.dataset.theme === "light") delete root.dataset.theme; else root.dataset.theme = "light";
+    try { localStorage.setItem("pc.theme", root.dataset.theme || "dark"); } catch (e) {}
+    themeLabel();
+  });
+  themeLabel();
+
   // ---------- Players ----------
   function playerByName(name) {
     const n = name.trim(); if (!n) return null;
@@ -131,6 +142,7 @@
   function renderBar() {
     const r = active();
     $("#barCtx").textContent = !r ? "" : document.body.dataset.view !== "play" ? `Hole ${ui.hole + 1} in progress` : "";
+    $("#roundMenu").hidden = !r || document.body.dataset.view !== "play";
     $("#barCtx").onclick = r ? () => { location.hash = "#play"; } : null;
   }
 
@@ -393,11 +405,11 @@
     db.active = null; save();
     ui.summary = r.id; ui.hole = 0; renderPlay(); renderBar();
   }
-  $("#discardRound").addEventListener("click", async () => {
+  async function discardRound() {
     const r = active(); if (!r) return;
     if (!(await ask("Discard this round? Its scores will be deleted.", "Discard", true))) return;
-    db.rounds = db.rounds.filter(x => x.id !== r.id); db.active = null; save(); renderPlay(); toast("Round discarded.");
-  });
+    db.rounds = db.rounds.filter(x => x.id !== r.id); db.active = null; save(); renderPlay(); renderBar(); toast("Round discarded.");
+  }
 
   function podium(r) {
     const ranked = r.players.slice().sort((a, b) => (toPar(r, a) ?? 99) - (toPar(r, b) ?? 99));
@@ -421,7 +433,7 @@
       const fw = st.filter(x => x.fw).length, c1 = st.filter(x => x.c1).length, ob = st.reduce((a, x) => a + (x.ob || 0), 0);
       return `<tr><th scope="row">${esc(pname(id))}</th><td>${fw} of ${st.length}</td><td>${c1} of ${st.length}</td><td>${ob}</td></tr>`;
     }).join("");
-    return `<h2 class="sect">Stats</h2><div class="tablewrap"><table class="htable"><thead><tr><th scope="col">Player</th><th scope="col">Fairways</th><th scope="col">C1 in reg</th><th scope="col">OB</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<h2 class="sect">Stats</h2><div class="tablewrap tcard"><table class="htable"><thead><tr><th scope="col">Player</th><th scope="col">Fairways</th><th scope="col">C1 in reg</th><th scope="col">OB</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   function renderSummary() {
     const r = db.rounds.find(x => x.id === ui.summary);
@@ -626,7 +638,7 @@
     try { await document.fonts.ready; await Promise.all(["800 90px 'Barlow Condensed'", "700 60px 'Barlow Condensed'", "500 34px Barlow", "600 30px 'Barlow Condensed'"].map(f => document.fonts.load(f))); } catch (e) {}
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
-    const pine = "#1c3a2e", cream = "#eef2ea", orange = "#f06a2e", green = "#7fd6ae";
+    const pine = "#102a20", cream = "#f4f6f2", amber = "#f2a65a", green = "#3be89b";
     x.fillStyle = pine; x.fillRect(0, 0, W, H);
     // Contour lines, like a topo map of the course.
     x.strokeStyle = "rgba(238,242,234,.07)"; x.lineWidth = 2;
@@ -658,7 +670,7 @@
       x.fillStyle = "rgba(238,242,234,.6)"; x.font = "500 30px Barlow, sans-serif";
       x.fillText(total(r, id) + " throws", M, y + rowH * .58 + 44);
       x.textAlign = "right"; x.font = `800 ${ranked.length > 3 ? 104 : 132}px 'Barlow Condensed', sans-serif`;
-      x.fillStyle = i === 0 && tp != null ? orange : cream;
+      x.fillStyle = tp < 0 ? green : tp > 0 ? amber : cream;
       x.fillText(fmtPar(tp), W - M, y + rowH * .72); x.textAlign = "left";
       y += rowH;
     });
@@ -675,8 +687,8 @@
       x.lineWidth = 3;
       if (k === "birdie") { x.strokeStyle = green; x.beginPath(); x.arc(cx, cy + 8, cell * .26, 0, Math.PI * 2); x.stroke(); }
       if (k === "eagle" || k === "ace") { x.fillStyle = green; x.beginPath(); x.arc(cx, cy + 8, cell * .26, 0, Math.PI * 2); x.fill(); }
-      if (k === "bogey") { x.strokeStyle = orange; x.strokeRect(cx - cell * .25, cy + 8 - cell * .25, cell * .5, cell * .5); }
-      if (k === "double") { x.fillStyle = orange; x.fillRect(cx - cell * .25, cy + 8 - cell * .25, cell * .5, cell * .5); }
+      if (k === "bogey") { x.strokeStyle = amber; x.strokeRect(cx - cell * .25, cy + 8 - cell * .25, cell * .5, cell * .5); }
+      if (k === "double") { x.fillStyle = amber; x.fillRect(cx - cell * .25, cy + 8 - cell * .25, cell * .5, cell * .5); }
       x.fillStyle = (k === "eagle" || k === "ace") ? pine : k === "double" ? pine : cream;
       x.font = "600 30px 'Barlow Condensed', sans-serif"; x.fillText(s == null ? "" : String(s), cx, cy + 19);
     }
@@ -993,10 +1005,8 @@
           main = `<div class="gps-main"><span class="k">To the basket</span><span class="gv dim">n/a</span><span class="acc">${live.err === "denied" ? "Location is off for this site. Turn it on in your browser settings to see distances." : live.err ? "Can’t get a GPS fix right now." : "Finding you"}</span></div>`;
         }
       }
-      main += `<div class="gps-act"><button type="button" class="btn onpine" data-g="measure">Measure a throw</button></div>`;
     }
     $("#gps").innerHTML = main;
-    $("#fixPins").textContent = g ? "Fix this hole’s tee or basket" : "Map this hole’s tee and basket";
     renderTeeSign();
   }
 
@@ -1037,11 +1047,10 @@
     const url = signs.get(key);
     el.innerHTML = url
       ? `<button type="button" class="signthumb" data-sign="view" aria-label="Open the tee sign for hole ${ui.hole + 1}"><img src="${url}" alt=""><span>Tee sign</span></button>`
-      : `<button type="button" class="signadd" data-sign="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap this hole’s tee sign</button>`;
+      : "";
   }
   $("#teeSign").addEventListener("click", e => {
-    const b = e.target.closest("[data-sign]"); if (!b) return;
-    if (b.dataset.sign === "add") $("#signFile").click(); else openSignView();
+    if (e.target.closest("[data-sign]")) openSignView();
   });
   $("#signFile").addEventListener("change", async e => {
     const file = e.target.files && e.target.files[0]; e.target.value = "";
@@ -1087,15 +1096,6 @@
   $("#gps").addEventListener("click", e => {
     const b = e.target.closest("[data-g]"); if (!b) return;
     const k = b.dataset.g, r = active();
-    if (k === "measure") {
-      if (!live.fix) {
-        live.want = true; startLive();
-        toast(live.err === "denied" ? "Location is off for this site." : "Finding you. Tap again once the GPS line shows up.");
-        return;
-      }
-      live.measure = { from: live.fix.ll, acc: live.fix.acc }; renderSign();
-      toast("Walk to your disc, then tap It landed here.");
-    }
     if (k === "cancel") { live.measure = null; renderSign(); }
     if (k === "mark" && live.measure && live.fix) {
       const m = G.dist(live.measure.from, live.fix.ll);
@@ -1106,18 +1106,53 @@
     }
   });
 
+  // ---------- Round menu ----------
+  function startMeasure() {
+    if (!live.fix) {
+      live.want = true; startLive();
+      toast(live.err === "denied" ? "Location is off for this site." : "Finding you. Give it a few seconds, then choose Measure a throw again.");
+      return;
+    }
+    live.measure = { from: live.fix.ll, acc: live.fix.acc }; renderSign();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("Walk to your disc, then tap It landed here.");
+  }
+  $("#roundMenu").addEventListener("click", () => {
+    const r = active(); if (!r) return;
+    const item = (k, label, cls = "") => `<button type="button" class="btn ${cls}" data-menu="${k}">${label}</button>`;
+    openSheet("menu", `<h2>Hole ${ui.hole + 1}</h2><div class="menu">
+      ${live.measure ? "" : item("measure", "Measure a throw")}
+      ${item("pins", holeGeo(r, ui.hole) ? "Fix this hole’s tee or basket" : "Map this hole’s tee and basket")}
+      ${item("sign", signs.get(signKey(r, ui.hole)) ? "Open the tee sign photo" : "Add a tee sign photo")}
+      ${item("discard", "Discard this round", "off")}</div>
+      <button type="button" class="btn ghost block" data-close>Close</button>`);
+  });
+  $("#sheet").addEventListener("click", e => {
+    const b = e.target.closest("[data-menu]"); if (!b) return;
+    const k = b.dataset.menu, r = active(); if (!r) return;
+    if (k === "pins") { live.want = true; startLive(); renderPinsSheet(); return; }
+    if (k === "sign" && signs.get(signKey(r, ui.hole))) { openSignView(); return; }
+    closeSheet();
+    if (k === "sign") $("#signFile").click();
+    if (k === "measure") startMeasure();
+    if (k === "discard") discardRound();
+  });
+
   // ---------- Bottom sheet ----------
-  let sheetKind = "";
+  let sheetKind = "", sheetFrom = null;
   function openSheet(kind, html) {
+    if (!sheetKind) sheetFrom = document.activeElement;
     sheetKind = kind;
     const s = $("#sheet");
-    s.innerHTML = `<div class="sheetcard" role="dialog" aria-modal="true" aria-label="${kind === "pins" ? "Tee and basket" : kind === "sign" ? "Tee sign" : kind === "install" ? "Add to Home Screen" : "Share"}"><div class="grab" aria-hidden="true"></div><div id="sheetBody">${html}</div></div>`;
+    s.innerHTML = `<div class="sheetcard" role="dialog" aria-modal="true" tabindex="-1" aria-label="${kind === "menu" ? "Round menu" : kind === "pins" ? "Tee and basket" : kind === "sign" ? "Tee sign" : kind === "install" ? "Add to Home Screen" : "Share"}"><div class="grab" aria-hidden="true"></div><div id="sheetBody">${html}</div></div>`;
     s.hidden = false; document.body.classList.add("locked");
+    s.firstChild.focus({ preventScroll: true });
     requestAnimationFrame(() => s.classList.add("on"));
   }
   function closeSheet() {
     const s = $("#sheet"); s.classList.remove("on"); sheetKind = "";
     document.body.classList.remove("locked");
+    if (sheetFrom && sheetFrom.isConnected) sheetFrom.focus({ preventScroll: true });
     setTimeout(() => { if (!s.classList.contains("on")) { s.hidden = true; s.innerHTML = ""; } }, 220);
   }
   $("#sheet").addEventListener("click", e => {
@@ -1144,15 +1179,14 @@
       <p>Stand on the tee or right under the basket, then tap. Your fix stays on this phone and is used every time you play this layout.</p>
       <div class="sheetgps">${gpsTxt}</div>
       <div class="sheetbtns">
-        <button type="button" class="btn primary" data-pin="tee" ${f ? "" : "disabled"}>Set tee here</button>
-        <button type="button" class="btn primary" data-pin="basket" ${f ? "" : "disabled"}>Set basket here</button>
+        <button type="button" class="btn ${g && g.tee ? "" : "primary"}" data-pin="tee" ${f ? "" : "disabled"}>Set tee here</button>
+        <button type="button" class="btn ${g && g.tee ? "primary" : ""}" data-pin="basket" ${f ? "" : "disabled"}>Set basket here</button>
       </div>
       ${g && g.fixed ? `<button type="button" class="link danger" data-pin="clear">Undo my changes on this hole</button>` : ""}
       ${c && c.osm ? `<p class="fine">Want to fix it for everyone? The course map comes from <a href="https://www.openstreetmap.org/${c.osm[0]}/${c.osm[1]}" target="_blank" rel="noopener">OpenStreetMap</a>, which anyone can edit.</p>` : ""}
       <button type="button" class="btn ghost block" data-close>Done</button>`;
     if (sheetKind === "pins") $("#sheetBody").innerHTML = html; else openSheet("pins", html);
   }
-  $("#fixPins").addEventListener("click", () => { live.want = true; startLive(); renderPinsSheet(); });
 
   // ---------- Courses near you ----------
   const near = { busy: false, err: null };
@@ -1364,7 +1398,7 @@
     const lay = `<div class="layrow"><button type="button" class="btn primary" id="cLay">${hs.length ? "Edit the hole layout" : "Lay out the holes"}</button>${hs.some(h => h.mine) ? `<button type="button" class="btn" id="cSend">Send this layout</button>` : ""}</div>`;
     if (!hs.length) { el.innerHTML = lay + `<p class="none">This course’s holes aren’t mapped yet. Lay them out on the photo from home, or set each tee and basket as you play.</p>`; return; }
     const u = G.shortU();
-    el.innerHTML = lay + `<h2 class="sect">Holes</h2><div class="tablewrap"><table class="htable"><thead><tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col" class="r">Length</th></tr></thead><tbody>
+    el.innerHTML = lay + `<h2 class="sect">Holes</h2><div class="tablewrap tcard"><table class="htable"><thead><tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col" class="r">Length</th></tr></thead><tbody>
       ${hs.map(h => `<tr><th scope="row">${h.n}</th><td>${h.par || "n/a"}</td><td class="r">${h.len ? G.short(h.len) + " " + u : "n/a"}</td></tr>`).join("")}</tbody></table></div>`;
   }
   $("#courseDetail").addEventListener("click", e => {
