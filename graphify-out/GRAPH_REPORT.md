@@ -1,4 +1,4 @@
-# Graph Report - flight-fit  (2026-12-17)
+# Graph Report - flight-fit  (2026-12-26)
 
 ## Corpus Check
 - 457 files · ~35,801 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `23e8ae35`
+- Built from commit: `7b98ed30`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
