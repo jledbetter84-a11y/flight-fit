@@ -130,7 +130,7 @@
       const lines = [...plot.querySelectorAll("path.flight:not(.dim)")].map(p => {
         const c = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
         c.setAttribute("rx", "6"); c.setAttribute("ry", "3.6"); c.setAttribute("class", "landed");
-        c.style.fill = getComputedStyle(p).stroke; plot.appendChild(c);
+        c.style.fill = p.getAttribute("stroke"); plot.appendChild(c);
         return { p, c, len: p.getTotalLength() };
       });
       const t0 = performance.now();

@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Pine &amp; Chain is a free disc golf scorecard for phones. You start a round, pick players, tap scores hole by hole, and keep every round with stats and filters. It also imports a UDisc CSV export and has a bag tool that shows how discs fly for your arm speed. Pine green and orange, big numbers, works offline.">
 <meta name="description" content="A free disc golf scorecard. Unlimited round history, no ads, works offline, and a bag tool that shows how discs fly for your arm.">
 <meta name="theme-color" content="#102a20">
+<script>try{if(localStorage.getItem("pc.theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -52,6 +53,10 @@
     </a>
     <span class="bar-title" id="barTitle" aria-hidden="true"></span>
     <span class="bar-ctx" id="barCtx"></span>
+    <span class="bar-act">
+      <button type="button" class="barbtn" id="roundMenu" aria-label="Round menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g class="dots"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></svg></button>
+      <button type="button" class="barbtn" id="themeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></g><path class="ic-moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+    </span>
   </div>
 </header>
 
@@ -154,10 +159,6 @@
           <div class="tablewrap" id="liveCard"></div>
         </details>
 
-        <div class="livefoot">
-          <button type="button" class="link" id="fixPins">Fix this hole’s tee or basket</button>
-          <button type="button" class="link danger" id="discardRound">Discard this round</button>
-        </div>
       </div>
     </div>
 
@@ -246,20 +247,21 @@
   </section>
 
   <!-- BAG -->
-  <section class="view wide" id="view-bag" aria-labelledby="bagTitle" hidden>
+  <section class="view wide" id="view-bag" data-seg="flights" aria-labelledby="bagTitle" hidden>
     <div class="band">
       <div class="band-in">
         <h1 id="bagTitle">Your bag</h1>
         <p>Printed flight numbers assume a pro arm. Set how far you throw to see how each disc flies for you, what belongs in your bag, and where the gaps are.</p>
+        <button type="button" class="armchip" id="armChip" aria-expanded="false" aria-controls="armPanel"><span><b id="chipDist"></b><span id="chipHand"></span></span><em id="chipAct">Change</em></button>
       </div>
     </div>
     <div class="wrap">
-      <section class="panel throws" id="throwsPanel" aria-labelledby="throwsH" hidden>
+      <section class="panel throws" id="throwsPanel" data-s="bag" aria-labelledby="throwsH" hidden>
         <div class="panel-h"><h2 id="throwsH">Measured throws</h2><span class="sub">From the GPS during your rounds</span></div>
         <ol class="throwlist" id="throwList"></ol>
       </section>
 
-      <section class="arm sheet" aria-label="Your arm">
+      <section class="arm sheet" id="armPanel" aria-label="Your arm">
         <div>
           <label class="big" for="dist">
             <span>
@@ -292,23 +294,29 @@
         </div>
       </section>
 
-      <div class="work">
-        <section class="panel map" aria-labelledby="mapH">
+      <div class="seg bagseg" role="group" aria-label="Bag sections" id="bagSeg">
+        <button type="button" data-v="flights" aria-pressed="true">Flights</button>
+        <button type="button" data-v="bag" aria-pressed="false">My bag</button>
+        <button type="button" data-v="library" aria-pressed="false">Library</button>
+      </div>
+
+      <div class="work" data-s="flights bag">
+        <section class="panel map" data-s="flights" aria-labelledby="mapH">
           <div class="panel-h"><h2 id="mapH">Your flights</h2><span class="sub" id="mapSub">From the tee, looking down</span></div>
           <svg id="plot" viewBox="0 0 340 560" role="img" aria-label="Predicted flight paths for the discs in your bag"></svg>
           <div class="legend" id="legend"></div>
           <p class="note" id="plotNote"></p>
         </section>
         <div class="stack">
-          <div class="insight" id="insight" aria-live="polite"></div>
-          <section class="panel" aria-labelledby="recH">
+          <div class="insight" data-s="flights" id="insight" aria-live="polite"></div>
+          <section class="panel" data-s="bag" aria-labelledby="recH">
             <div class="panel-h"><h2 id="recH">Starting bag</h2><span class="sub">Picked for your arm</span></div>
             <div class="recs" id="recs"></div>
           </section>
         </div>
       </div>
 
-      <div class="bagsec">
+      <div class="bagsec" data-s="bag">
         <section class="panel" aria-labelledby="bagH">
           <div class="panel-h"><h2 id="bagH">In the bag</h2><span class="sub" id="bagSub"></span></div>
           <div class="baglist" id="baglist"></div>
@@ -320,7 +328,7 @@
         </section>
       </div>
 
-      <section class="panel lib" aria-labelledby="libH">
+      <section class="panel lib" data-s="library" aria-labelledby="libH">
         <div class="panel-h"><h2 id="libH">Disc library</h2><span class="sub" id="libCount"></span></div>
         <div class="libtools">
           <input type="search" id="q" class="input" placeholder="Search discs or brands" aria-label="Search discs">

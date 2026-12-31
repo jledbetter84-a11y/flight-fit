@@ -154,7 +154,15 @@
     if (inBag(idd)) { state.focus = state.focus === idd ? null : idd; state.preview = null; }
     else state.preview = state.preview === idd ? null : idd;
     render();
+    if (!state.preview && !state.focus) return;
+    showSeg("flights");
     if (window.matchMedia("(max-width: 900px)").matches && !document.getElementById("view-bag").hidden) $("#plot").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // Phones show one part of the bag at a time; styles.css shows every part on wide screens.
+  function showSeg(v) {
+    $("#view-bag").dataset.seg = v;
+    document.querySelectorAll("#bagSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
   }
 
   // ---- Flight plot ------------------------------------------------------------
@@ -220,7 +228,7 @@
     svg.innerHTML = s;
     const stretch = (px / py);
     $("#plotNote").textContent = `Side-to-side drift is drawn ${stretch.toFixed(1)}× wider than distance so you can see it. ` +
-      (discs.length ? "Tap a disc name to highlight its flight." : "Add discs below to see their flights.");
+      (discs.length ? "Tap a disc name to highlight its flight." : "Add discs to see their flights.");
     // Legend
     $("#legend").innerHTML = discs.map((d, i) =>
       `<button type="button" data-focus="${d.id}" aria-pressed="${state.focus === d.id}"><i style="background:${colorFor(i)}"></i>${esc(d.n)}</button>`).join("") +
@@ -259,7 +267,7 @@
         <div class="stamps"><span>Printed</span>${stamp(printedVals(d))}<span>For you</span>${stamp(youVals(d, f), true, printedVals(d))}</div>
         <p class="verdict">${esc(c.text)}</p>
         <div class="meta"><span class="dist num">${fmt(f.est)}<small>${u()} est.</small></span>
-          <button type="button" class="btn ${inBag(d.id) ? "on" : "primary"}" data-bag="${d.id}">${inBag(d.id) ? "In your bag" : "Add to bag"}</button></div>
+          <button type="button" class="btn ${inBag(d.id) ? "on" : ""}" data-bag="${d.id}">${inBag(d.id) ? "In your bag" : "Add to bag"}</button></div>
       </article>`;
     }).join("");
   }
@@ -267,11 +275,11 @@
   // ---- Bag map + gaps ------------------------------------------------------------
   function renderBag() {
     const bag = state.bag.map(x => byId[x]);
-    $("#bagSub").textContent = state.example ? "Example bag · edit it to make it yours" : `${bag.length} disc${bag.length === 1 ? "" : "s"}`;
+    $("#bagSub").textContent = state.example ? "Example bag, yours to change" : `${bag.length} disc${bag.length === 1 ? "" : "s"}`;
     $("#baglist").innerHTML = bag.length
       ? bag.map((d, i) => `<span class="chip"><i style="background:${colorFor(i)}"></i>${esc(d.n)}<button type="button" data-bag="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></span>`).join("") +
         (state.example ? `<button type="button" class="btn ghost" id="clearBag">Start from an empty bag</button>` : "")
-      : `<p class="empty" style="padding:0">Your bag is empty. Add discs from the recommendations or the library below.</p>`;
+      : `<p class="empty" style="padding:0">Your bag is empty. Add discs from the starting bag or the library.</p>`;
 
     // Scatter: x = where it finishes (ft from straight line), y = distance
     const svg = $("#bagmap"), W = 520, H = 340, l = 54, r = 20, t = 18, b = 46;
@@ -313,7 +321,7 @@
     };
     const sugg = d => d ? ` Try the <button type="button" class="inline" data-preview="${d.id}">${esc(d.n)}</button> (${esc(d.b)}).` : "";
     if (!bag.length) {
-      items.push(`<li class="gap"><b>Start with three discs</b><span>A putter, a straight midrange and a straight fairway driver cover most holes. The cards above suggest one of each.</span></li>`);
+      items.push(`<li class="gap"><b>Start with three discs</b><span>A putter, a straight midrange and a straight fairway driver cover most holes. The starting bag has one of each.</span></li>`);
     } else {
       // Distance gaps for straight-ish discs
       // Below ~70% of max distance, putters and mids thrown softly cover the shot.
@@ -367,11 +375,11 @@
       const warn = f.overkill > 3 ? `<div class="warn">Needs about ${fmt(need(d.s))} ${u()} of arm</div>` : "";
       return `<tr class="${state.preview === d.id ? "preview" : ""}">
         <td><div class="nm"><button type="button" data-preview="${d.id}">${esc(d.n)}</button></div><div class="br">${esc(d.b)}</div></td>
-        <td>${stamp(printedVals(d))}</td>
-        <td>${stamp(youVals(d, f), true, printedVals(d))}</td>
+        <td><span class="lab">Printed</span>${stamp(printedVals(d))}</td>
+        <td><span class="lab">For your arm</span>${stamp(youVals(d, f), true, printedVals(d))}</td>
         <td><span class="pill ${c.key}">${c.label}</span>${warn}</td>
         <td class="r"><span class="dist num">${fmt(f.est)}</span> <small>${u()}</small></td>
-        <td class="r"><button type="button" class="btn ${inBag(d.id) ? "on" : "ghost"}" data-bag="${d.id}">${inBag(d.id) ? "In bag" : "Add"}</button></td>
+        <td class="r"><button type="button" class="btn ${inBag(d.id) ? "on" : ""}" data-bag="${d.id}" aria-label="${inBag(d.id) ? "Remove" : "Add"} ${esc(d.n)}">${inBag(d.id) ? "In bag" : "Add"}</button></td>
       </tr>`;
     }).join("") : `<tr><td colspan="6" class="empty">No discs match “${esc(state.q)}”. Try a brand name like Innova or Discraft.</td></tr>`;
   }
@@ -382,6 +390,8 @@
     $("#distOut").innerHTML = `${fmt(D)}<small>${u()}</small>`;
     const tier = D < 200 ? "New thrower" : D < 275 ? "Recreational" : D < 350 ? "Intermediate" : D < 425 ? "Advanced" : "Pro-level power";
     $("#tier").textContent = tier;
+    $("#chipDist").textContent = `${fmt(D)} ${u()}`;
+    $("#chipHand").textContent = $(`#hand [data-v="${state.hand}"]`).textContent;
     $("#dist").value = D;
     $("#dist").setAttribute("aria-valuetext", `${fmt(D)} ${state.unit === "m" ? "meters" : "feet"}, ${tier}`);
     ["#t0", "#t1", "#t2", "#t3"].forEach((sel, i) => $(sel).textContent = fmt([120, 250, 375, 500][i]));
@@ -400,6 +410,11 @@
   });
   $("#hand").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.hand = b.dataset.v; save(); render(); } });
   $("#unit").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.unit = b.dataset.v; save(); render(); } });
+  $("#bagSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showSeg(b.dataset.v); });
+  $("#armChip").addEventListener("click", () => {
+    const open = $("#view-bag").toggleAttribute("data-arm");
+    $("#armChip").setAttribute("aria-expanded", String(open)); $("#chipAct").textContent = open ? "Done" : "Change";
+  });
   $("#type").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.type = b.dataset.v; renderArm(); renderLib(); } });
   $("#q").addEventListener("input", e => { state.q = e.target.value; renderLib(); });
   document.addEventListener("click", e => {
